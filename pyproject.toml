@@ -30,8 +30,8 @@ classifiers = [
 toolmap = "toolmap.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/toolmap/toolmap"
-Issues = "https://github.com/toolmap/toolmap/issues"
+Homepage = "https://github.com/Aadhin/toolmap"
+Issues = "https://github.com/Aadhin/toolmap/issues"
 
 [tool.setuptools.package-data]
 toolmap = ["templates/*.html"]

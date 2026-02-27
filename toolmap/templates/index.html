@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,687 +7,1084 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: #0a0e17;
-    color: #e0e0e0;
-    overflow: hidden;
-    height: 100vh;
+  :root[data-theme="dark"] {
+    --bg: #0a0e17; --bg-surface: rgba(15,20,35,0.95); --bg-solid: #0f1423;
+    --bg-input: rgba(255,255,255,0.06); --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.2); --text: #e0e0e0; --text-muted: #888;
+    --text-dim: #555; --link-color: rgba(255,255,255,0.12);
+    --select-bg: #141a2e; --accent: #60a5fa; --accent-bg: rgba(96,165,250,0.15);
+    --accent-strong: rgba(96,165,250,0.3); --shadow: rgba(0,0,0,0.5);
+    --graph-bg: #0a0e17; --list-hover: rgba(255,255,255,0.04);
+    --chip-bg: rgba(255,255,255,0.08); --scrollbar-track: #1a1f30; --scrollbar-thumb: #2a3050;
+  }
+  :root[data-theme="light"] {
+    --bg: #f0f2f5; --bg-surface: rgba(255,255,255,0.95); --bg-solid: #ffffff;
+    --bg-input: rgba(0,0,0,0.04); --border: rgba(0,0,0,0.1);
+    --border-hover: rgba(0,0,0,0.25); --text: #1a1a2e; --text-muted: #666;
+    --text-dim: #aaa; --link-color: rgba(0,0,0,0.12);
+    --select-bg: #ffffff; --accent: #3b82f6; --accent-bg: rgba(59,130,246,0.1);
+    --accent-strong: rgba(59,130,246,0.2); --shadow: rgba(0,0,0,0.12);
+    --graph-bg: #f0f2f5; --list-hover: rgba(0,0,0,0.03);
+    --chip-bg: rgba(0,0,0,0.06); --scrollbar-track: #e8e8e8; --scrollbar-thumb: #c0c0c0;
   }
 
-  #toolbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 56px;
-    background: rgba(15, 20, 35, 0.95);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    display: flex;
-    align-items: center;
-    padding: 0 20px;
-    z-index: 1000;
-    gap: 16px;
-  }
+  body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background: var(--bg); color: var(--text); overflow: hidden; height: 100vh; }
 
-  #toolbar h1 {
-    font-size: 18px;
-    font-weight: 700;
-    background: linear-gradient(135deg, #60a5fa, #a78bfa);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-right: 24px;
-  }
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
 
-  .toolbar-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  /* Toolbar */
+  #toolbar { position: fixed; top: 0; left: 0; right: 0; height: 52px; background: var(--bg-surface); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 16px; z-index: 1000; gap: 10px; }
+  #toolbar h1 { font-size: 17px; font-weight: 700; background: linear-gradient(135deg,#60a5fa,#a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-right: 12px; white-space: nowrap; }
+  .tg { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .tg label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  select { background: var(--select-bg); border: 1px solid var(--border); color: var(--text); padding: 5px 8px; border-radius: 5px; font-size: 12px; outline: none; cursor: pointer; }
+  select option { background: var(--bg-solid); color: var(--text); }
+  select:focus { border-color: var(--accent); }
+  .btn { background: var(--bg-input); border: 1px solid var(--border); color: var(--text); padding: 5px 11px; border-radius: 5px; font-size: 12px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .btn:hover { background: var(--accent-bg); border-color: var(--accent); }
+  .btn.active { background: var(--accent-strong); border-color: var(--accent); color: var(--accent); }
+  .btn-icon { padding: 5px 8px; font-size: 14px; }
+  #stats { margin-left: auto; font-size: 13px; color: var(--text-muted); white-space: nowrap; }
 
-  .toolbar-group label {
-    font-size: 12px;
-    color: #888;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
+  /* Search with dropdown */
+  .search-wrap { position: relative; }
+  .search-wrap input { background: var(--select-bg); border: 1px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 5px; font-size: 12px; outline: none; width: 200px; }
+  .search-wrap input:focus { border-color: var(--accent); }
+  #search-dropdown { position: absolute; top: 100%; left: 0; right: 0; max-height: 320px; overflow-y: auto; background: var(--bg-solid); border: 1px solid var(--border-hover); border-radius: 0 0 8px 8px; z-index: 2000; display: none; box-shadow: 0 8px 24px var(--shadow); }
+  #search-dropdown.show { display: block; }
+  .sd-item { padding: 6px 10px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+  .sd-item:hover { background: var(--list-hover); }
+  .sd-item.selected { background: var(--accent-bg); }
+  .sd-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .sd-name { flex: 1; }
+  .sd-cat { font-size: 10px; color: var(--text-muted); }
+  .sd-check { width: 14px; height: 14px; border: 1px solid var(--border); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+  .sd-item.selected .sd-check { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-  select, input[type="text"] {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.12);
-    color: #e0e0e0;
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 13px;
-    outline: none;
-  }
-  select:focus, input:focus { border-color: #60a5fa; }
+  /* Selected chips */
+  #selected-chips { display: flex; gap: 4px; flex-wrap: wrap; max-width: 300px; align-items: center; }
+  .chip { background: var(--accent-bg); border: 1px solid var(--accent); color: var(--accent); padding: 2px 8px; border-radius: 12px; font-size: 11px; display: flex; align-items: center; gap: 4px; cursor: default; white-space: nowrap; }
+  .chip .chip-x { cursor: pointer; opacity: 0.7; font-size: 13px; }
+  .chip .chip-x:hover { opacity: 1; }
 
-  .btn {
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.12);
-    color: #e0e0e0;
-    padding: 6px 14px;
-    border-radius: 6px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .btn:hover { background: rgba(96,165,250,0.2); border-color: #60a5fa; }
-  .btn.active { background: rgba(96,165,250,0.3); border-color: #60a5fa; color: #60a5fa; }
+  /* Graph container */
+  #graph-container { position: fixed; top: 52px; left: 0; right: 0; bottom: 0; }
+  #graph-container svg, #graph-container canvas { width: 100%; height: 100%; }
 
-  #stats {
-    margin-left: auto;
-    font-size: 12px;
-    color: #666;
-  }
-
-  #graph-container {
-    position: fixed;
-    top: 56px;
-    left: 0;
-    right: 0;
-    bottom: 0;
-  }
-
-  #graph-container svg, #graph-container canvas {
-    width: 100%;
-    height: 100%;
-  }
+  /* 1D List view */
+  #list-view { position: fixed; top: 52px; left: 0; right: 0; bottom: 0; background: var(--bg); overflow-y: auto; display: none; padding: 20px 30px; }
+  #list-view.show { display: block; }
+  .list-category { margin-bottom: 20px; }
+  .list-cat-header { font-size: 14px; font-weight: 700; padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .list-cat-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .list-cat-count { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+  .list-tool { display: flex; align-items: center; padding: 5px 12px; border-radius: 5px; cursor: pointer; gap: 12px; font-size: 13px; }
+  .list-tool:hover { background: var(--list-hover); }
+  .list-tool-name { font-weight: 600; min-width: 180px; }
+  .list-tool-ver { color: var(--text-muted); font-size: 11px; min-width: 100px; }
+  .list-tool-src { font-size: 10px; color: var(--text-dim); background: var(--chip-bg); padding: 1px 6px; border-radius: 3px; }
+  .list-tool-desc { flex: 1; font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list-tool-risk { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 3px; }
 
   /* Tooltip */
-  #tooltip {
-    position: fixed;
-    pointer-events: none;
-    background: rgba(15, 20, 35, 0.96);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 10px;
-    padding: 14px 18px;
-    font-size: 13px;
-    max-width: 360px;
-    z-index: 2000;
-    display: none;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-  }
-  #tooltip .tt-name { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
-  #tooltip .tt-row { display: flex; justify-content: space-between; gap: 20px; margin: 3px 0; }
-  #tooltip .tt-label { color: #888; }
+  #tooltip { position: fixed; pointer-events: none; background: var(--bg-solid); backdrop-filter: blur(12px); border: 1px solid var(--border-hover); border-radius: 10px; padding: 12px 16px; font-size: 13px; max-width: 360px; z-index: 2000; display: none; box-shadow: 0 8px 32px var(--shadow); }
+  #tooltip .tt-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  #tooltip .tt-row { display: flex; justify-content: space-between; gap: 16px; margin: 2px 0; }
+  #tooltip .tt-label { color: var(--text-muted); }
   #tooltip .tt-val { font-weight: 500; text-align: right; }
-
-  .risk-critical { color: #ef4444; }
-  .risk-high { color: #f97316; }
-  .risk-medium { color: #eab308; }
-  .risk-low { color: #22c55e; }
+  .risk-critical { color: #ef4444; } .risk-high { color: #f97316; } .risk-medium { color: #eab308; } .risk-low { color: #22c55e; }
 
   /* Side panel */
-  #sidepanel {
-    position: fixed;
-    top: 56px;
-    right: 0;
-    width: 340px;
-    bottom: 0;
-    background: rgba(15, 20, 35, 0.95);
-    backdrop-filter: blur(12px);
-    border-left: 1px solid rgba(255,255,255,0.08);
-    z-index: 900;
-    overflow-y: auto;
-    transform: translateX(100%);
-    transition: transform 0.25s ease;
-    padding: 20px;
-  }
+  #sidepanel { position: fixed; top: 52px; right: 0; width: 340px; bottom: 0; background: var(--bg-surface); backdrop-filter: blur(12px); border-left: 1px solid var(--border); z-index: 900; overflow-y: auto; transform: translateX(100%); transition: transform 0.25s ease; padding: 20px; }
   #sidepanel.open { transform: translateX(0); }
-  #sidepanel h2 { font-size: 18px; margin-bottom: 12px; }
-  #sidepanel .close-btn {
-    position: absolute; top: 12px; right: 12px;
-    background: none; border: none; color: #888; font-size: 20px; cursor: pointer;
-  }
-  #sidepanel .detail-section { margin: 14px 0; }
-  #sidepanel .detail-section h3 { font-size: 13px; color: #888; text-transform: uppercase; margin-bottom: 6px; }
-  #sidepanel .dep-list { list-style: none; }
-  #sidepanel .dep-list li {
-    padding: 4px 8px;
-    margin: 2px 0;
-    background: rgba(255,255,255,0.04);
-    border-radius: 4px;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  #sidepanel .dep-list li:hover { background: rgba(96,165,250,0.15); }
+  #sidepanel h2 { font-size: 17px; margin-bottom: 10px; }
+  #sidepanel .close-btn { position: absolute; top: 10px; right: 10px; background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
+  .detail-section { margin: 12px 0; }
+  .detail-section h3 { font-size: 12px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; }
+  .dep-list { list-style: none; }
+  .dep-list li { padding: 4px 8px; margin: 2px 0; background: var(--bg-input); border-radius: 4px; font-size: 12px; cursor: pointer; }
+  .dep-list li:hover { background: var(--accent-bg); }
+  /* AI enrichment area */
+  .ai-section { margin-top: 14px; padding: 10px; background: var(--bg-input); border-radius: 8px; border: 1px solid var(--border); }
+  .ai-section h3 { font-size: 12px; color: var(--accent); margin-bottom: 6px; }
+  .ai-loading { color: var(--text-muted); font-size: 12px; }
+  .ai-content { font-size: 12px; line-height: 1.5; }
+  .ai-content .ai-field { margin: 4px 0; }
+  .ai-content .ai-field-label { color: var(--text-muted); font-size: 10px; text-transform: uppercase; }
+  .ai-badge { font-size: 9px; padding: 1px 5px; border-radius: 3px; background: var(--accent-bg); color: var(--accent); }
 
-  /* Legend */
-  #legend {
-    position: fixed;
-    bottom: 16px;
-    left: 16px;
-    background: rgba(15, 20, 35, 0.9);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 10px;
-    padding: 12px 16px;
-    z-index: 800;
-    font-size: 12px;
-  }
-  #legend h4 { margin-bottom: 8px; color: #888; font-size: 11px; text-transform: uppercase; }
-  .legend-item { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
-  .legend-dot {
-    width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
-  }
+  /* Legend - collapsible */
+  #legend { position: fixed; bottom: 14px; left: 14px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; z-index: 800; font-size: 11px; overflow: hidden; transition: max-height 0.3s ease; }
+  #legend.collapsed { max-height: 36px; }
+  #legend-toggle { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; cursor: pointer; user-select: none; gap: 8px; }
+  #legend-toggle h4 { margin: 0; color: var(--text-muted); font-size: 10px; text-transform: uppercase; }
+  #legend-toggle .arrow { font-size: 10px; color: var(--text-muted); transition: transform 0.3s; }
+  #legend.collapsed #legend-toggle .arrow { transform: rotate(180deg); }
+  #legend-body { padding: 0 14px 10px; max-height: 45vh; overflow-y: auto; }
+  #legend-body h4 { margin: 8px 0 6px; color: var(--text-muted); font-size: 10px; text-transform: uppercase; }
+  .legend-item { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-  /* Search highlights */
-  .node-dimmed { opacity: 0.08; }
-  .link-dimmed { opacity: 0.03; }
-  .node-highlight { filter: brightness(1.4); }
+  .node-dimmed { opacity: 0.06 !important; } .link-dimmed { opacity: 0.02 !important; } .node-highlight { filter: brightness(1.4) drop-shadow(0 0 4px rgba(255,255,255,0.2)); }
+  #mode-indicator { position: fixed; bottom: 14px; right: 14px; background: var(--accent-bg); border: 1px solid var(--accent); border-radius: 7px; padding: 6px 12px; font-size: 11px; color: var(--accent); z-index: 800; }
+  #esc-hint { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: var(--accent-strong); border: 1px solid var(--accent); border-radius: 7px; padding: 5px 14px; font-size: 11px; color: var(--accent); z-index: 1100; display: none; pointer-events: none; }
+  .stats-enrich { cursor: default; }
+  .enrich-btn-count { display: inline-block; background: var(--accent-bg); color: var(--accent); font-size: 10px; padding: 1px 6px; border-radius: 8px; margin-left: 5px; font-weight: 600; min-width: 18px; text-align: center; }
+  #btn-enrich-nonapt:disabled .enrich-btn-count { background: var(--chip-bg); color: var(--text-dim); }
+  #btn-enrich-nonapt:disabled { opacity: 0.5; cursor: default; }
+  .graph-settings-wrap { position: relative; }
+  .graph-settings-dd { display: none; position: absolute; top: 100%; right: 0; margin-top: 4px; background: var(--bg-solid); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; min-width: 170px; z-index: 2000; box-shadow: 0 4px 12px var(--shadow); }
+  .graph-settings-dd.show { display: block; }
+  .gs-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+  .gs-toggle input { accent-color: var(--accent); }
+  .gs-divider { height: 1px; background: var(--border); margin: 6px 0; }
+  .gs-link { font-size: 12px; color: var(--text-muted); cursor: pointer; padding: 2px 0; }
+  .gs-link:hover { color: var(--accent); }
+  #enrich-indicator { display: none; cursor: pointer; font-size: 11px; padding: 4px 10px; border-radius: 6px; background: var(--accent-bg); border: 1px solid var(--accent); color: var(--accent); animation: enrich-pulse 1.5s ease-in-out infinite; white-space: nowrap; }
+  #enrich-indicator.active { display: inline-flex; align-items: center; gap: 5px; }
+  @keyframes enrich-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
 
-  /* 3D mode indicator */
-  #mode-indicator {
-    position: fixed;
-    bottom: 16px;
-    right: 16px;
-    background: rgba(96,165,250,0.15);
-    border: 1px solid rgba(96,165,250,0.3);
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 12px;
-    color: #60a5fa;
-    z-index: 800;
-  }
+  /* AI settings modal */
+  #ai-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 3000; display: none; align-items: center; justify-content: center; }
+  #ai-modal.show { display: flex; }
+  .modal-box { background: var(--bg-solid); border: 1px solid var(--border); border-radius: 12px; padding: 24px; width: 420px; max-width: 90vw; }
+  .modal-box h2 { font-size: 16px; margin-bottom: 14px; }
+  .modal-box input { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-input); color: var(--text); font-size: 13px; margin: 6px 0; }
+  .modal-box .modal-btns { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; }
+  .modal-box .ai-status { font-size: 12px; color: var(--text-muted); margin: 8px 0; }
+  .modal-box .ai-status .online { color: #22c55e; } .modal-box .ai-status .offline { color: #ef4444; }
+
+  /* Empty state */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 60vh; color: var(--text-muted); text-align: center; }
+  .empty-state h2 { font-size: 20px; color: var(--text); margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; margin-bottom: 16px; }
+  .empty-state .btn { font-size: 13px; padding: 8px 18px; }
+
+  /* Progress overlay */
+  #enrich-progress { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 4000; display: none; align-items: center; justify-content: center; }
+  #enrich-progress.show { display: flex; }
+  .progress-box { background: var(--bg-solid); border: 1px solid var(--border); border-radius: 12px; padding: 28px 36px; text-align: center; min-width: 320px; }
+  .progress-box h3 { font-size: 15px; margin-bottom: 14px; }
+  .progress-bar { width: 100%; height: 6px; background: var(--bg-input); border-radius: 3px; overflow: hidden; margin: 10px 0; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #60a5fa, #a78bfa); border-radius: 3px; transition: width 0.3s ease; width: 0%; }
+  .progress-text { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
 </style>
 </head>
 <body>
 
 <div id="toolbar">
   <h1>ToolMap</h1>
-  <div class="toolbar-group">
-    <label>View</label>
-    <button class="btn active" id="btn-2d" onclick="switchMode('2d')">2D</button>
+  <div class="tg">
+    <button class="btn active" id="btn-1d" onclick="switchMode('1d')">1D</button>
+    <button class="btn" id="btn-2d" onclick="switchMode('2d')">2D</button>
     <button class="btn" id="btn-3d" onclick="switchMode('3d')">3D</button>
   </div>
-  <div class="toolbar-group">
-    <label>Filter</label>
-    <select id="filter-category" onchange="applyFilters()">
-      <option value="all">All Categories</option>
-    </select>
-    <select id="filter-source" onchange="applyFilters()">
-      <option value="all">All Sources</option>
-    </select>
-    <select id="filter-risk" onchange="applyFilters()">
-      <option value="all">All Risk Levels</option>
-      <option value="critical">Critical</option>
-      <option value="high">High</option>
-      <option value="medium">Medium</option>
-      <option value="low">Low</option>
+  <div class="tg">
+    <select id="filter-category" onchange="applyFilters()"><option value="all">All Categories</option></select>
+    <select id="filter-source" onchange="applyFilters()"><option value="all">All Sources</option></select>
+    <select id="filter-risk" onchange="applyFilters()"><option value="all">All Risks</option>
+      <option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
     </select>
   </div>
-  <div class="toolbar-group">
-    <input type="text" id="search" placeholder="Search tools..." oninput="applySearch(this.value)">
+  <div class="search-wrap">
+    <input type="text" id="search" placeholder="Search & select tools..." oninput="onSearchInput(this.value)" onfocus="onSearchFocus()" autocomplete="off">
+    <div id="search-dropdown"></div>
+  </div>
+  <div id="selected-chips"></div>
+  <button class="btn btn-icon" onclick="doRescan()" title="Rescan system — re-discovers installed tools and loads cached enrichment">&#x21bb;</button>
+  <button class="btn" id="btn-enrich-all" onclick="showEnrichScope()" title="Enrich tools with AI">Enrich All</button>
+  <div class="graph-settings-wrap">
+    <button class="btn btn-icon" onclick="toggleGraphSettings()" title="Settings">&#x2699;</button>
+    <div id="graph-settings-dropdown" class="graph-settings-dd">
+      <label class="gs-toggle"><input type="checkbox" id="gs-darkmode" checked onchange="setTheme(this.checked?'dark':'light')"> Dark mode</label>
+      <div class="gs-divider"></div>
+      <div class="gs-link" onclick="toggleGraphSettings();showAIModal()">AI Settings</div>
+    </div>
   </div>
   <div id="stats"></div>
+  <div id="enrich-indicator" onclick="restoreEnrichProgress()" title="Enrichment in progress — click to show"></div>
 </div>
 
 <div id="graph-container"></div>
-
+<div id="list-view"></div>
 <div id="tooltip"></div>
+<div id="esc-hint">Press <b>ESC</b> to show all</div>
 
 <div id="sidepanel">
   <button class="close-btn" onclick="closeSidePanel()">&times;</button>
   <div id="sidepanel-content"></div>
 </div>
 
-<div id="legend">
-  <h4>Categories</h4>
-  <div id="legend-items"></div>
-  <h4 style="margin-top: 10px;">Risk Level = Node Size</h4>
-  <div class="legend-item"><span class="legend-dot" style="width:8px;height:8px;background:#22c55e"></span> Low</div>
-  <div class="legend-item"><span class="legend-dot" style="width:11px;height:11px;background:#eab308"></span> Medium</div>
-  <div class="legend-item"><span class="legend-dot" style="width:14px;height:14px;background:#f97316"></span> High</div>
-  <div class="legend-item"><span class="legend-dot" style="width:18px;height:18px;background:#ef4444"></span> Critical</div>
+<div id="legend" class="collapsed">
+  <div id="legend-toggle" onclick="document.getElementById('legend').classList.toggle('collapsed')">
+    <h4>Legend</h4>
+    <span class="arrow">&#9650;</span>
+  </div>
+  <div id="legend-body">
+    <h4>Categories</h4>
+    <div id="legend-items"></div>
+    <h4>Node Size = Risk</h4>
+    <div class="legend-item"><span class="legend-dot" style="width:7px;height:7px;background:#22c55e"></span> Low</div>
+    <div class="legend-item"><span class="legend-dot" style="width:10px;height:10px;background:#eab308"></span> Medium</div>
+    <div class="legend-item"><span class="legend-dot" style="width:13px;height:13px;background:#f97316"></span> High</div>
+    <div class="legend-item"><span class="legend-dot" style="width:16px;height:16px;background:#ef4444"></span> Critical</div>
+  </div>
 </div>
 
-<div id="mode-indicator">2D Force Graph</div>
+<div id="mode-indicator">1D List View</div>
+
+<!-- AI Settings Modal -->
+<div id="ai-modal">
+  <div class="modal-box">
+    <h2>AI Enrichment Settings</h2>
+    <div id="ai-status-display" class="ai-status"></div>
+    <div id="provider-settings-container"></div>
+    <p style="font-size:11px;color:var(--text-dim);margin-top:8px">
+      Local providers are used by default. Cloud providers are preferred when an API key is set.
+    </p>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeAIModal()">Cancel</button>
+      <button class="btn active" onclick="saveAISettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Enrich Scope Modal -->
+<div id="enrich-scope-modal" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:3500;display:none;align-items:center;justify-content:center;">
+  <div class="modal-box" style="width:400px">
+    <h2 style="font-size:15px;margin-bottom:10px">What to enrich?</h2>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px" id="enrich-scope-info"></p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn active" onclick="startEnrich('non-apt')" id="btn-enrich-nonapt" style="padding:10px;text-align:left">
+        <b>Non-apt tools only</b><br><span style="font-size:11px;color:var(--text-muted)">pip, npm, snap, flatpak, pipx — recommended first</span>
+      </button>
+      <button class="btn" onclick="startEnrich(null)" style="padding:10px;text-align:left">
+        <b>All tools (including apt)</b><br><span style="font-size:11px;color:var(--text-muted)">Full system — takes much longer</span>
+      </button>
+    </div>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <label style="font-size:11px;color:var(--text-muted);white-space:nowrap">AI Backend:</label>
+        <select id="enrich-backend-select" style="padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-input);color:var(--text);font-size:12px">
+          <option value="auto">Auto (best available)</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px" id="batch-size-row">
+        <label style="font-size:11px;color:var(--text-muted);white-space:nowrap">Batch size:</label>
+        <input type="number" id="batch-size-input" value="1" min="1" max="15" style="width:50px;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-input);color:var(--text);font-size:12px">
+        <span style="font-size:10px;color:var(--text-dim)">Tools per API call. 1 = safest. Cloud free tiers: use 1-3.</span>
+      </div>
+    </div>
+    <div style="margin-top:10px;text-align:right">
+      <button class="btn" onclick="document.getElementById('enrich-scope-modal').style.display='none'" style="padding:6px 14px">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Enrich Progress Overlay -->
+<div id="enrich-progress">
+  <div class="progress-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>Enriching tools with AI...</h3>
+      <button class="btn btn-icon" onclick="minimizeEnrichProgress()" title="Minimize (Esc)" style="padding:2px 8px;font-size:16px;line-height:1">&#x2013;</button>
+    </div>
+    <div class="progress-bar"><div class="progress-bar-fill" id="progress-fill"></div></div>
+    <div class="progress-text" id="progress-text">Preparing...</div>
+    <button class="btn" id="btn-cancel-enrich" onclick="cancelEnrich()" style="margin-top:12px;padding:6px 18px">Cancel</button>
+  </div>
+</div>
 
 <script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://unpkg.com/three@0.170.0/build/three.min.js"></script>
 <script src="https://unpkg.com/3d-force-graph@1.73.3/dist/3d-force-graph.min.js"></script>
 
 <script>
-// Category color palette
-const CATEGORY_COLORS = {
-  "Security & Endpoint Protection": "#ef4444",
-  "VPN & Networking": "#f97316",
-  "Containerization & Orchestration": "#3b82f6",
-  "Databases": "#8b5cf6",
-  "Development Runtimes": "#10b981",
-  "IDEs & Editors": "#06b6d4",
-  "AI & LLM Tools": "#a78bfa",
-  "API & Web Tools": "#f59e0b",
-  "Build & Package Tools": "#6366f1",
-  "Remote Access": "#ec4899",
-  "System Administration": "#64748b",
-  "Desktop & Productivity": "#14b8a6",
-  "Media & Utilities": "#84cc16",
-  "System Libraries": "#475569",
+const CAT_COLORS = {
+  "Security & Endpoint Protection":"#ef4444","VPN & Networking":"#f97316",
+  "Containerization & Orchestration":"#3b82f6","Databases":"#8b5cf6",
+  "Development Runtimes":"#10b981","IDEs & Editors":"#06b6d4",
+  "AI & LLM Tools":"#a78bfa","API & Web Tools":"#f59e0b",
+  "Build & Package Tools":"#6366f1","Remote Access":"#ec4899",
+  "System Administration":"#64748b","Desktop & Productivity":"#14b8a6",
+  "Media & Utilities":"#84cc16","System Libraries":"#475569",
+  "Unenriched":"#2a2f3d",
 };
+const RISK_SZ = {low:4,medium:7,high:11,critical:16};
+const RISK_SZ3 = {low:3,medium:5,high:8,critical:12};
+const RISK_BG = {low:"#16a34a22",medium:"#ca8a0422",high:"#ea580c22",critical:"#dc262622"};
 
-const RISK_SIZE = { low: 4, medium: 7, high: 11, critical: 16 };
-const RISK_SIZE_3D = { low: 3, medium: 5, high: 8, critical: 12 };
+let graphData=null, filteredData=null, currentMode="1d", currentTheme="dark";
+let simulation=null, svg=null, graph3d=null, current2DData=null;
+let selectedToolIds = new Set();  // multi-select from search
+let aiCache = {};  // cache AI enrichment results
 
-let graphData = null;
-let filteredData = null;
-let currentMode = "2d";
-let simulation = null;
-let svg = null;
-let graph3d = null;
-let selectedNode = null;
+function C(cat){return CAT_COLORS[cat]||"#475569";}
+function linkCol(){return currentTheme==="dark"?"rgba(255,255,255,0.12)":"rgba(0,0,0,0.15)";}
+function linkDim(){return currentTheme==="dark"?"rgba(255,255,255,0.02)":"rgba(0,0,0,0.02)";}
+function arrowCol(){return currentTheme==="dark"?"rgba(255,255,255,0.2)":"rgba(0,0,0,0.2)";}
+function labelCol(){return currentTheme==="dark"?"rgba(255,255,255,0.6)":"rgba(0,0,0,0.55)";}
 
-function getColor(category) {
-  return CATEGORY_COLORS[category] || "#475569";
+// ===== Data =====
+fetch("/data.json").then(r=>r.json()).then(data=>{
+  graphData=data; filteredData=structuredClone(data);
+  populateFilters(); render1D(); updateStats();
+});
+
+function populateFilters(){
+  const cats=[...new Set(graphData.nodes.map(n=>n.category))].sort();
+  const srcs=[...new Set(graphData.nodes.map(n=>n.source))].sort();
+  const cs=document.getElementById("filter-category");
+  cats.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;cs.appendChild(o);});
+  const ss=document.getElementById("filter-source");
+  srcs.forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s;ss.appendChild(o);});
+  const lg=document.getElementById("legend-items");
+  cats.forEach(c=>{const d=document.createElement("div");d.className="legend-item";d.innerHTML=`<span class="legend-dot" style="background:${C(c)}"></span>${c}`;lg.appendChild(d);});
 }
 
-// Fetch data and initialize
-fetch("/data.json")
-  .then(r => r.json())
-  .then(data => {
-    graphData = data;
-    filteredData = structuredClone(data);
-    populateFilters();
-    init2D();
-    updateStats();
-  });
-
-function populateFilters() {
-  const cats = new Set(graphData.nodes.map(n => n.category));
-  const sources = new Set(graphData.nodes.map(n => n.source));
-
-  const catSelect = document.getElementById("filter-category");
-  [...cats].sort().forEach(c => {
-    const opt = document.createElement("option");
-    opt.value = c;
-    opt.textContent = c;
-    catSelect.appendChild(opt);
-  });
-
-  const srcSelect = document.getElementById("filter-source");
-  [...sources].sort().forEach(s => {
-    const opt = document.createElement("option");
-    opt.value = s;
-    opt.textContent = s;
-    srcSelect.appendChild(opt);
-  });
-
-  // Build legend
-  const legendDiv = document.getElementById("legend-items");
-  [...cats].sort().forEach(c => {
-    const item = document.createElement("div");
-    item.className = "legend-item";
-    item.innerHTML = `<span class="legend-dot" style="background:${getColor(c)}"></span> ${c}`;
-    legendDiv.appendChild(item);
-  });
-}
-
-function applyFilters() {
-  const cat = document.getElementById("filter-category").value;
-  const src = document.getElementById("filter-source").value;
-  const risk = document.getElementById("filter-risk").value;
-
-  let nodes = graphData.nodes.filter(n => {
-    if (cat !== "all" && n.category !== cat) return false;
-    if (src !== "all" && n.source !== src) return false;
-    if (risk !== "all" && n.risk_level !== risk) return false;
+function applyFilters(){
+  const cat=document.getElementById("filter-category").value;
+  const src=document.getElementById("filter-source").value;
+  const risk=document.getElementById("filter-risk").value;
+  let nodes=graphData.nodes.filter(n=>{
+    if(cat!=="all"&&n.category!==cat)return false;
+    if(src!=="all"&&n.source!==src)return false;
+    if(risk!=="all"&&n.risk_level!==risk)return false;
     return true;
   });
-
-  const nodeIds = new Set(nodes.map(n => n.id));
-  let links = graphData.links.filter(l => nodeIds.has(l.source?.id || l.source) && nodeIds.has(l.target?.id || l.target));
-
-  filteredData = {
-    nodes: nodes.map(n => ({...n})),
-    links: links.map(l => ({source: l.source?.id || l.source, target: l.target?.id || l.target}))
-  };
-
-  if (currentMode === "2d") {
-    destroy2D();
-    init2D();
-  } else {
-    init3D();
-  }
-  updateStats();
+  const ids=new Set(nodes.map(n=>n.id));
+  let links=graphData.links.filter(l=>ids.has(l.source?.id||l.source)&&ids.has(l.target?.id||l.target));
+  filteredData={nodes:nodes.map(n=>({...n})),links:links.map(l=>({source:l.source?.id||l.source,target:l.target?.id||l.target}))};
+  renderCurrentMode(); updateStats();
 }
 
-function applySearch(query) {
-  query = query.toLowerCase().trim();
+function updateStats(){
+  const n=filteredData.nodes.length,l=filteredData.links.length;
+  const enriched=filteredData.nodes.filter(nd=>nd.category!=="Unenriched").length;
+  const pending=n-enriched;
+  const el=document.getElementById("stats");
+  if(pending>0){
+    el.textContent=`${enriched}/${n} | ${l} links`;
+    el.title=`${enriched} tools enriched, ${pending} pending enrichment`;
+  } else {
+    el.textContent=`${n} tools | ${l} links`;
+    el.title="";
+  }
+  // Update non-apt button count in scope modal
+  if(graphData){
+    const nonApt=graphData.nodes.filter(nd=>nd.source!=="apt");
+    const unenriched=nonApt.filter(nd=>nd.category==="Unenriched").length;
+    const noaptBtn=document.getElementById("btn-enrich-nonapt");
+    if(noaptBtn){
+      if(unenriched>0){
+        noaptBtn.disabled=false;
+        noaptBtn.innerHTML=`<b>Non-apt tools only</b> <span class="enrich-btn-count">${unenriched}</span><br><span style="font-size:11px;color:var(--text-muted)">pip, npm, snap, flatpak, pipx — recommended first</span>`;
+      } else {
+        noaptBtn.disabled=true;
+        noaptBtn.innerHTML=`<b>Non-apt tools only</b> <span class="enrich-btn-count">0</span><br><span style="font-size:11px;color:var(--text-muted)">All non-apt tools enriched</span>`;
+      }
+    }
+  }
+}
 
-  if (currentMode === "2d" && svg) {
-    if (!query) {
-      svg.selectAll(".node-group").classed("node-dimmed", false).classed("node-highlight", false);
-      svg.selectAll(".link").classed("link-dimmed", false);
+// ===== Theme =====
+function setTheme(t){currentTheme=t;document.documentElement.setAttribute("data-theme",t);const cb=document.getElementById("gs-darkmode");if(cb)cb.checked=(t==="dark");renderCurrentMode();}
+
+// ===== Search Dropdown with Multi-Select =====
+function onSearchInput(q){
+  const dd=document.getElementById("search-dropdown");
+  q=q.toLowerCase().trim();
+  if(!q){dd.classList.remove("show");return;}
+  const matches=filteredData.nodes.filter(n=>n.name.toLowerCase().includes(q)||n.category.toLowerCase().includes(q)).slice(0,30);
+  if(!matches.length){dd.classList.remove("show");return;}
+  dd.innerHTML=matches.map(n=>`
+    <div class="sd-item ${selectedToolIds.has(n.id)?'selected':''}" onclick="toggleSelectTool('${n.id}')">
+      <div class="sd-check">${selectedToolIds.has(n.id)?'&#10003;':''}</div>
+      <span class="sd-dot" style="background:${C(n.category)}"></span>
+      <span class="sd-name">${n.name}</span>
+      <span class="sd-cat">${n.source} | ${n.risk_level}</span>
+    </div>`).join("");
+  dd.classList.add("show");
+}
+
+function onSearchFocus(){
+  const q=document.getElementById("search").value;
+  if(q)onSearchInput(q);
+}
+
+// Close dropdown on outside click
+document.addEventListener("click",e=>{
+  if(!e.target.closest(".search-wrap"))document.getElementById("search-dropdown").classList.remove("show");
+});
+
+function toggleSelectTool(id){
+  if(selectedToolIds.has(id))selectedToolIds.delete(id);
+  else selectedToolIds.add(id);
+  renderChips();
+  onSearchInput(document.getElementById("search").value); // refresh dropdown
+  applySelection();
+}
+
+function removeChip(id){
+  selectedToolIds.delete(id);
+  renderChips();
+  applySelection();
+}
+
+function renderChips(){
+  const box=document.getElementById("selected-chips");
+  if(!selectedToolIds.size){box.innerHTML="";return;}
+  box.innerHTML=[...selectedToolIds].map(id=>{
+    const n=filteredData.nodes.find(n=>n.id===id);
+    const col=n?C(n.category):"#60a5fa";
+    return `<span class="chip" style="border-color:${col};color:${col}"><span>${id}</span><span class="chip-x" onclick="removeChip('${id}')">&times;</span></span>`;
+  }).join("");
+}
+
+function applySelection(){
+  if(!selectedToolIds.size){resetHighlight();return;}
+  document.getElementById("esc-hint").style.display="block";
+
+  // Gather all connected nodes
+  const connected=new Set(selectedToolIds);
+  const data=currentMode==="2d"?current2DData:filteredData;
+  if(!data)return;
+  for(const sid of selectedToolIds){
+    (data.links||[]).forEach(l=>{
+      const s=l.source?.id||l.source, t=l.target?.id||l.target;
+      if(s===sid)connected.add(t);
+      if(t===sid)connected.add(s);
+    });
+  }
+
+  if(currentMode==="2d"&&svg){
+    svg.selectAll(".node-group")
+      .classed("node-dimmed",d=>!connected.has(d.id))
+      .classed("node-highlight",d=>selectedToolIds.has(d.id))
+      .style("opacity",d=>connected.has(d.id)?1:0.04);
+    svg.selectAll(".node-label").style("display",function(){const d=d3.select(this.parentNode).datum();return connected.has(d.id)?null:"none";});
+    svg.selectAll(".link")
+      .classed("link-dimmed",l=>{const s=l.source.id||l.source,t=l.target.id||l.target;return!selectedToolIds.has(s)&&!selectedToolIds.has(t);})
+      .attr("stroke",l=>{const s=l.source.id||l.source,t=l.target.id||l.target;if(selectedToolIds.has(s)||selectedToolIds.has(t)){const nd=filteredData.nodes.find(n=>selectedToolIds.has(n.id));return nd?C(nd.category):linkCol();}return "transparent";})
+      .attr("stroke-width",l=>{const s=l.source.id||l.source,t=l.target.id||l.target;return(selectedToolIds.has(s)||selectedToolIds.has(t))?3:0.3;});
+  }
+  if(currentMode==="3d"&&graph3d){
+    const selNd=filteredData.nodes.find(n=>selectedToolIds.has(n.id));
+    const selColor=selNd?C(selNd.category):"#60a5fa";
+    // Feed only connected subgraph
+    const subNodes=filteredData.nodes.filter(n=>connected.has(n.id)).map(n=>({...n}));
+    const connIds=new Set(subNodes.map(n=>n.id));
+    const subLinks=filteredData.links.filter(l=>{
+      const s=l.source?.id||l.source, t=l.target?.id||l.target;
+      return connIds.has(s)&&connIds.has(t);
+    }).map(l=>({source:l.source?.id||l.source,target:l.target?.id||l.target}));
+    graph3d.graphData({nodes:subNodes,links:subLinks})
+      .nodeColor(n=>selectedToolIds.has(n.id)?"#ffffff":C(n.category))
+      .nodeVal(n=>selectedToolIds.has(n.id)?(RISK_SZ3[n.risk_level]||3)*2.5:(RISK_SZ3[n.risk_level]||3)*1.5)
+      .nodeOpacity(0.95)
+      .linkColor(()=>selColor)
+      .linkWidth(3)
+      .linkOpacity(1);
+  }
+  if(currentMode==="1d"){render1D();}
+}
+
+// ===== ESC =====
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    // Minimize enrich progress if it's showing
+    if(_enriching && !_enrichMinimized && document.getElementById("enrich-progress").classList.contains("show")){
+      minimizeEnrichProgress(); return;
+    }
+    resetHighlight();closeSidePanel();document.getElementById("search").value="";document.getElementById("search-dropdown").classList.remove("show");selectedToolIds.clear();renderChips();
+  }
+});
+
+function resetHighlight(){
+  document.getElementById("esc-hint").style.display="none";
+  if(currentMode==="2d"&&svg){
+    svg.selectAll(".node-group").classed("node-dimmed",false).classed("node-highlight",false).style("opacity",1);
+    svg.selectAll(".node-label").style("display","none");
+    svg.selectAll(".link").classed("link-dimmed",false).attr("stroke",linkCol()).attr("stroke-width",1);
+  }
+  if(currentMode==="3d"&&graph3d){
+    const fullData={nodes:filteredData.nodes.map(n=>({...n})),links:filteredData.links.map(l=>({source:l.source?.id||l.source,target:l.target?.id||l.target}))};
+    graph3d.graphData(fullData)
+      .nodeColor(n=>C(n.category)).nodeVal(n=>RISK_SZ3[n.risk_level]||3).nodeOpacity(0.95)
+      .linkColor(()=>currentTheme==="dark"?"rgba(100,150,255,0.3)":"rgba(50,80,150,0.25)")
+      .linkWidth(0.8).linkOpacity(0.6);
+  }
+  if(currentMode==="1d")render1D();
+}
+
+// ===== Rescan =====
+function doRescan(){
+  document.getElementById("stats").textContent="Rescanning...";
+  fetch("/api/rescan",{method:"POST"}).then(r=>r.json()).then(data=>{
+    refreshGraphData(data);
+  }).catch(()=>{document.getElementById("stats").textContent="Rescan failed";});
+}
+
+// ===== Refresh graph data from server response =====
+function refreshGraphData(data){
+  graphData=data;filteredData=structuredClone(data);
+  selectedToolIds.clear();renderChips();
+  // Rebuild filter dropdowns
+  const cs=document.getElementById("filter-category"); cs.innerHTML='<option value="all">All Categories</option>';
+  const ss=document.getElementById("filter-source"); ss.innerHTML='<option value="all">All Sources</option>';
+  document.getElementById("legend-items").innerHTML="";
+  populateFilters();
+  renderCurrentMode();updateStats();
+}
+
+// ===== Enrich Scope Picker =====
+function showEnrichScope(){
+  if(_enriching) return;
+  const modal = document.getElementById("enrich-scope-modal");
+  const info = document.getElementById("enrich-scope-info");
+  if(graphData && graphData.nodes.length){
+    const apt = graphData.nodes.filter(n=>n.source==="apt").length;
+    const other = graphData.nodes.length - apt;
+    info.textContent = `${graphData.nodes.length} total tools: ${apt} apt packages, ${other} other (pip/npm/snap/flatpak/pipx).`;
+    document.getElementById("btn-enrich-nonapt").style.display = other > 0 ? "block" : "none";
+  }
+  // Populate backend selector dynamically
+  if(!Object.keys(_aiProviders).length){
+    fetch("/api/ai-status").then(r=>r.json()).then(s=>{
+      _aiProviders = s.providers || {};
+      _populateBackendSelector();
+    });
+  } else {
+    _populateBackendSelector();
+  }
+  modal.style.display = "flex";
+}
+function startEnrich(sourceFilter){
+  document.getElementById("enrich-scope-modal").style.display="none";
+  const batchSize = parseInt(document.getElementById("batch-size-input").value) || 1;
+  const backend = document.getElementById("enrich-backend-select").value;
+  enrichAll(sourceFilter, batchSize, backend);
+}
+
+// ===== Enrich All =====
+let _enriching = false;
+let _enrichPollTimer = null;
+let _enrichMinimized = false;
+
+function minimizeEnrichProgress(){
+  _enrichMinimized = true;
+  document.getElementById("enrich-progress").classList.remove("show");
+  _updateEnrichIndicator();
+}
+function restoreEnrichProgress(){
+  if(!_enriching) return;
+  _enrichMinimized = false;
+  document.getElementById("enrich-progress").classList.add("show");
+  document.getElementById("enrich-indicator").classList.remove("active");
+}
+function _updateEnrichIndicator(statusText){
+  const ind = document.getElementById("enrich-indicator");
+  if(_enriching && _enrichMinimized){
+    ind.textContent = statusText || "Enriching...";
+    ind.classList.add("active");
+  } else {
+    ind.classList.remove("active");
+  }
+}
+
+function enrichAll(sourceFilter, batchSize, backend){
+  if(_enriching) return;
+  _enriching = true;
+  _enrichMinimized = false;
+  document.getElementById("enrich-indicator").classList.remove("active");
+  const progress = document.getElementById("enrich-progress");
+  const fill = document.getElementById("progress-fill");
+  const text = document.getElementById("progress-text");
+  progress.classList.add("show");
+  fill.style.width = "5%";
+  fill.style.background = "";
+  text.textContent = "Starting enrichment...";
+  document.getElementById("btn-cancel-enrich").disabled = false;
+  document.getElementById("btn-cancel-enrich").textContent = "Cancel";
+  document.getElementById("btn-cancel-enrich").style.borderColor = "";
+  document.getElementById("btn-cancel-enrich").style.color = "";
+  _cancelClicks = 0;
+
+  const body = {};
+  if(sourceFilter) body.source = sourceFilter;
+  if(batchSize) body.batch_size = batchSize;
+  if(backend) body.backend = backend;
+
+  fetch("/api/enrich-all",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .then(r=>r.json()).then(data=>{
+      if(data.error){
+        _enriching = false;
+        text.textContent = "Error: " + data.error;
+        fill.style.width = "100%"; fill.style.background = "#ef4444";
+        setTimeout(()=>{progress.classList.remove("show");fill.style.background="";},2500);
+        return;
+      }
+      if(data.started){
+        text.textContent = `Enriching ${data.tool_count} tools in background...`;
+        fill.style.width = "10%";
+        _pollEnrichStatus();
+      }
+    }).catch(err=>{
+      _enriching = false;
+      text.textContent = "Failed to start: " + err.message;
+      fill.style.width = "100%"; fill.style.background = "#ef4444";
+      setTimeout(()=>{progress.classList.remove("show");fill.style.background="";},2500);
+    });
+}
+
+let _cancelClicks = 0;
+function cancelEnrich(){
+  _cancelClicks++;
+  if(_cancelClicks === 1){
+    document.getElementById("progress-text").textContent = "Cancelling after current batch... (click again to force stop)";
+    document.getElementById("btn-cancel-enrich").textContent = "Force Stop";
+    document.getElementById("btn-cancel-enrich").style.borderColor = "#ef4444";
+    document.getElementById("btn-cancel-enrich").style.color = "#ef4444";
+    fetch("/api/enrich-cancel",{method:"POST"});
+  } else {
+    document.getElementById("progress-text").textContent = "Force stopping...";
+    document.getElementById("btn-cancel-enrich").disabled = true;
+    fetch("/api/enrich-cancel",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({force:true})});
+    // Close progress after a moment regardless
+    setTimeout(()=>{
+      _enriching = false;
+      _cancelClicks = 0;
+      document.getElementById("enrich-progress").classList.remove("show");
+      fetch("/data.json").then(r=>r.json()).then(gd=>{ refreshGraphData(gd); });
+    }, 1500);
+  }
+}
+
+function _pollEnrichStatus(){
+  if(_enrichPollTimer) clearTimeout(_enrichPollTimer);
+  fetch("/api/enrich-status").then(r=>r.json()).then(s=>{
+    const fill = document.getElementById("progress-fill");
+    const text = document.getElementById("progress-text");
+    const progress = document.getElementById("enrich-progress");
+
+    if(s.batch_total > 0){
+      const pct = Math.max(5, Math.round((s.batch_current / s.batch_total) * 100));
+      fill.style.width = pct + "%";
+      const lastTool = s.last_tool ? ` — last: ${s.last_tool}` : '';
+      const statusMsg = `${s.batch_current}/${s.batch_total} batches — ${s.enriched_count} tools enriched${lastTool}`;
+      text.textContent = statusMsg;
+      _updateEnrichIndicator(`${s.enriched_count} enriched (${pct}%)`);
+    } else if(s.running){
+      text.textContent = `Preparing batches... (${s.total_tools} tools to enrich)`;
+      _updateEnrichIndicator("Preparing...");
+    }
+
+    if(s.done){
+      _enriching = false;
+      _enrichMinimized = false;
+      document.getElementById("enrich-indicator").classList.remove("active");
+      // Show overlay briefly for completion message
+      progress.classList.add("show");
+      // Always refresh graph with final enriched data
+      fetch("/data.json").then(r=>r.json()).then(gd=>{ refreshGraphData(gd); });
+
+      if(s.error){
+        text.textContent = "Error: " + s.error;
+        fill.style.width = "100%"; fill.style.background = "#ef4444";
+        setTimeout(()=>{progress.classList.remove("show");fill.style.background="";},3000);
+      } else {
+        const cancelled = s.batch_current < s.batch_total;
+        fill.style.width = "100%";
+        if(cancelled){
+          text.textContent = `Cancelled. ${s.enriched_count} tools enriched (cached for next time).`;
+        } else {
+          text.textContent = `Done! Enriched ${s.enriched_count} of ${s.total_tools} tools.`;
+        }
+        setTimeout(()=>{progress.classList.remove("show");},2500);
+      }
       return;
     }
 
-    const matchIds = new Set();
-    filteredData.nodes.forEach(n => {
-      if (n.name.toLowerCase().includes(query) || n.category.toLowerCase().includes(query)) {
-        matchIds.add(n.id);
-      }
-    });
+    // Refresh graph with partial results as they come in (every other poll)
+    if(s.enriched_count > 0 && s.running && s.batch_current % 3 === 0){
+      fetch("/data.json").then(r=>r.json()).then(gd=>{ refreshGraphData(gd); });
+    }
 
-    // Also include direct neighbors of matches
-    const neighborIds = new Set(matchIds);
-    filteredData.links.forEach(l => {
-      const s = l.source?.id || l.source;
-      const t = l.target?.id || l.target;
-      if (matchIds.has(s)) neighborIds.add(t);
-      if (matchIds.has(t)) neighborIds.add(s);
-    });
+    // Keep polling every 2 seconds
+    _enrichPollTimer = setTimeout(_pollEnrichStatus, 2000);
+  }).catch(()=>{
+    // Retry poll on network error
+    _enrichPollTimer = setTimeout(_pollEnrichStatus, 3000);
+  });
+}
 
-    svg.selectAll(".node-group")
-      .classed("node-dimmed", d => !neighborIds.has(d.id))
-      .classed("node-highlight", d => matchIds.has(d.id));
+// ===== Render current mode =====
+function renderCurrentMode(){
+  if(currentMode==="1d")render1D();
+  else if(currentMode==="2d"){destroy2D();init2D();}
+  else{destroy2D();init3D();}
+}
 
-    svg.selectAll(".link")
-      .classed("link-dimmed", d => {
-        const s = d.source?.id || d.source;
-        const t = d.target?.id || d.target;
-        return !neighborIds.has(s) || !neighborIds.has(t);
-      });
+// ===== 1D List View =====
+function render1D(){
+  const lv=document.getElementById("list-view");
+  const gc=document.getElementById("graph-container");
+  gc.style.display="none"; lv.classList.add("show");
+
+  // Empty state
+  if(!filteredData || !filteredData.nodes.length){
+    lv.innerHTML=`<div class="empty-state"><h2>No tools found</h2><p>Click Rescan to discover installed tools, or set up AI enrichment.</p><button class="btn" onclick="doRescan()">Rescan System</button></div>`;
+    return;
   }
-}
 
-function updateStats() {
-  const n = filteredData.nodes.length;
-  const l = filteredData.links.length;
-  document.getElementById("stats").textContent = `${n} tools, ${l} connections`;
-}
+  // Group by category
+  const cats={};
+  filteredData.nodes.forEach(n=>{(cats[n.category]=cats[n.category]||[]).push(n);});
 
-// ===== 2D Force Graph (D3) =====
-
-function destroy2D() {
-  if (simulation) { simulation.stop(); simulation = null; }
-  if (svg) { svg.remove(); svg = null; }
-}
-
-function init2D() {
-  const container = document.getElementById("graph-container");
-  container.innerHTML = "";
-
-  const width = container.clientWidth;
-  const height = container.clientHeight;
-
-  const data = {
-    nodes: filteredData.nodes.map(n => ({...n})),
-    links: filteredData.links.map(l => ({source: l.source?.id || l.source, target: l.target?.id || l.target}))
-  };
-
-  svg = d3.select(container).append("svg")
-    .attr("width", width)
-    .attr("height", height);
-
-  const g = svg.append("g");
-
-  // Zoom
-  const zoom = d3.zoom()
-    .scaleExtent([0.1, 8])
-    .on("zoom", (e) => g.attr("transform", e.transform));
-  svg.call(zoom);
-
-  // Arrow markers
-  svg.append("defs").append("marker")
-    .attr("id", "arrow")
-    .attr("viewBox", "0 -3 6 6")
-    .attr("refX", 12)
-    .attr("refY", 0)
-    .attr("markerWidth", 5)
-    .attr("markerHeight", 5)
-    .attr("orient", "auto")
-    .append("path")
-    .attr("d", "M0,-3L6,0L0,3")
-    .attr("fill", "rgba(255,255,255,0.15)");
-
-  // Links
-  const link = g.append("g")
-    .selectAll("line")
-    .data(data.links)
-    .join("line")
-    .attr("class", "link")
-    .attr("stroke", "rgba(255,255,255,0.08)")
-    .attr("stroke-width", 1)
-    .attr("marker-end", "url(#arrow)");
-
-  // Node groups
-  const node = g.append("g")
-    .selectAll("g")
-    .data(data.nodes)
-    .join("g")
-    .attr("class", "node-group")
-    .style("cursor", "pointer")
-    .call(d3.drag()
-      .on("start", dragStart)
-      .on("drag", dragging)
-      .on("end", dragEnd));
-
-  // Node circles
-  node.append("circle")
-    .attr("r", d => RISK_SIZE[d.risk_level] || 4)
-    .attr("fill", d => getColor(d.category))
-    .attr("stroke", d => d.is_manual ? "rgba(255,255,255,0.4)" : "none")
-    .attr("stroke-width", 1.5);
-
-  // Node labels (only for important nodes)
-  node.filter(d => d.is_manual || d.risk_level !== "low")
-    .append("text")
-    .text(d => d.name)
-    .attr("dx", d => (RISK_SIZE[d.risk_level] || 4) + 4)
-    .attr("dy", 3)
-    .attr("fill", "rgba(255,255,255,0.6)")
-    .attr("font-size", "10px")
-    .attr("font-family", "inherit");
-
-  // Tooltip
-  const tooltip = document.getElementById("tooltip");
-  node.on("mouseover", (event, d) => {
-    const deps = data.links.filter(l => (l.source.id || l.source) === d.id).map(l => l.target.id || l.target);
-    const rdeps = data.links.filter(l => (l.target.id || l.target) === d.id).map(l => l.source.id || l.source);
-
-    tooltip.innerHTML = `
-      <div class="tt-name">${d.name}</div>
-      <div class="tt-row"><span class="tt-label">Version</span><span class="tt-val">${d.version || 'N/A'}</span></div>
-      <div class="tt-row"><span class="tt-label">Source</span><span class="tt-val">${d.source}</span></div>
-      <div class="tt-row"><span class="tt-label">Category</span><span class="tt-val">${d.category}</span></div>
-      <div class="tt-row"><span class="tt-label">Risk</span><span class="tt-val risk-${d.risk_level}">${d.risk_level.toUpperCase()}</span></div>
-      <div class="tt-row"><span class="tt-label">Depends on</span><span class="tt-val">${deps.length} tools</span></div>
-      <div class="tt-row"><span class="tt-label">Used by</span><span class="tt-val">${rdeps.length} tools</span></div>
-    `;
-    tooltip.style.display = "block";
-
-    // Highlight connected
-    const connected = new Set([d.id, ...deps, ...rdeps]);
-    svg.selectAll(".node-group").classed("node-dimmed", n => !connected.has(n.id));
-    svg.selectAll(".link").classed("link-dimmed", l => {
-      const s = l.source.id || l.source;
-      const t = l.target.id || l.target;
-      return s !== d.id && t !== d.id;
+  const connected=new Set(selectedToolIds);
+  if(selectedToolIds.size){
+    filteredData.links.forEach(l=>{
+      const s=l.source?.id||l.source,t=l.target?.id||l.target;
+      if(selectedToolIds.has(s))connected.add(t);
+      if(selectedToolIds.has(t))connected.add(s);
     });
+  }
 
-    // Brighten hovered links
-    svg.selectAll(".link")
-      .attr("stroke", l => {
-        const s = l.source.id || l.source;
-        const t = l.target.id || l.target;
-        return (s === d.id || t === d.id) ? getColor(d.category) : "rgba(255,255,255,0.08)";
-      })
-      .attr("stroke-width", l => {
-        const s = l.source.id || l.source;
-        const t = l.target.id || l.target;
-        return (s === d.id || t === d.id) ? 2 : 1;
-      });
-  })
-  .on("mousemove", (event) => {
-    tooltip.style.left = (event.clientX + 16) + "px";
-    tooltip.style.top = (event.clientY - 10) + "px";
-  })
-  .on("mouseout", () => {
-    tooltip.style.display = "none";
-    svg.selectAll(".node-group").classed("node-dimmed", false);
-    svg.selectAll(".link").classed("link-dimmed", false)
-      .attr("stroke", "rgba(255,255,255,0.08)")
-      .attr("stroke-width", 1);
-  })
-  .on("click", (event, d) => {
-    openSidePanel(d, data);
+  let html="";
+  Object.keys(cats).sort().forEach(cat=>{
+    const tools=cats[cat].sort((a,b)=>a.name.localeCompare(b.name));
+    html+=`<div class="list-category">
+      <div class="list-cat-header"><span class="list-cat-dot" style="background:${C(cat)}"></span>${cat}<span class="list-cat-count">(${tools.length})</span></div>`;
+    tools.forEach(t=>{
+      const dim=selectedToolIds.size&&!connected.has(t.id);
+      const hl=selectedToolIds.has(t.id);
+      html+=`<div class="list-tool" style="opacity:${dim?0.2:1};${hl?`background:${C(cat)}22;border-left:3px solid ${C(cat)}`:''}" onclick="onListToolClick('${t.id}')">
+        <span class="list-tool-name" style="color:${C(cat)}">${t.name}</span>
+        <span class="list-tool-ver">${t.version||''}</span>
+        <span class="list-tool-src">${t.source}</span>
+        <span class="list-tool-desc">${t.description||''}</span>
+        <span class="list-tool-risk risk-${t.risk_level}" style="background:${RISK_BG[t.risk_level]}">${t.risk_level.toUpperCase()}</span>
+      </div>`;
+    });
+    html+="</div>";
+  });
+  lv.innerHTML=html;
+}
+
+function onListToolClick(id){
+  const n=filteredData.nodes.find(n=>n.id===id);
+  if(n)openSidePanel(n,filteredData);
+}
+
+// ===== 2D =====
+function destroy2D(){if(simulation){simulation.stop();simulation=null;}if(svg){svg.remove();svg=null;}current2DData=null;}
+
+function init2D(){
+  const container=document.getElementById("graph-container");
+  container.innerHTML="";container.style.display="block";
+  document.getElementById("list-view").classList.remove("show");
+  const W=container.clientWidth,H=container.clientHeight;
+  const data={nodes:filteredData.nodes.map(n=>({...n})),links:filteredData.links.map(l=>({source:l.source?.id||l.source,target:l.target?.id||l.target}))};
+  current2DData=data;
+
+  // Pre-build adjacency lookup for fast hover
+  const _adjDeps=new Map(), _adjRdeps=new Map();
+  data.links.forEach(l=>{
+    const s=l.source?.id||l.source, t=l.target?.id||l.target;
+    if(!_adjDeps.has(s)) _adjDeps.set(s,[]);
+    _adjDeps.get(s).push(t);
+    if(!_adjRdeps.has(t)) _adjRdeps.set(t,[]);
+    _adjRdeps.get(t).push(s);
   });
 
-  // Force simulation
-  simulation = d3.forceSimulation(data.nodes)
-    .force("link", d3.forceLink(data.links).id(d => d.id).distance(80))
-    .force("charge", d3.forceManyBody().strength(-200))
-    .force("center", d3.forceCenter(width / 2, height / 2))
-    .force("collision", d3.forceCollide().radius(d => (RISK_SIZE[d.risk_level] || 4) + 8))
-    .force("x", d3.forceX(width / 2).strength(0.05))
-    .force("y", d3.forceY(height / 2).strength(0.05))
-    .on("tick", () => {
-      link
-        .attr("x1", d => d.source.x)
-        .attr("y1", d => d.source.y)
-        .attr("x2", d => d.target.x)
-        .attr("y2", d => d.target.y);
-      node.attr("transform", d => `translate(${d.x},${d.y})`);
-    });
+  svg=d3.select(container).append("svg").attr("width",W).attr("height",H);
+  const g=svg.append("g");
+  const zoom=d3.zoom().scaleExtent([0.05,10]).on("zoom",e=>{
+    g.attr("transform",e.transform);
+  });
+  svg.call(zoom);
+  svg.on("click",e=>{if(e.target.tagName==="svg"){if(!selectedToolIds.size)resetHighlight();}});
+  svg.append("defs").append("marker").attr("id","arrow").attr("viewBox","0 -3 6 6").attr("refX",14).attr("refY",0).attr("markerWidth",5).attr("markerHeight",5).attr("orient","auto").append("path").attr("d","M0,-3L6,0L0,3").attr("fill",arrowCol());
 
-  // Initial zoom to fit
-  setTimeout(() => {
-    svg.call(zoom.transform, d3.zoomIdentity.translate(width * 0.1, height * 0.1).scale(0.8));
-  }, 1500);
+  const link=g.append("g").selectAll("line").data(data.links).join("line").attr("class","link").attr("stroke",linkCol()).attr("stroke-width",1).attr("marker-end","url(#arrow)");
+  const node=g.append("g").selectAll("g").data(data.nodes).join("g").attr("class","node-group").style("cursor","pointer")
+    .call(d3.drag().on("start",(e,d)=>{if(!e.active)simulation.alphaTarget(0.3).restart();d.fx=d.x;d.fy=d.y;}).on("drag",(e,d)=>{d.fx=e.x;d.fy=e.y;}).on("end",(e,d)=>{if(!e.active)simulation.alphaTarget(0);d.fx=null;d.fy=null;}));
 
-  function dragStart(event, d) {
-    if (!event.active) simulation.alphaTarget(0.3).restart();
-    d.fx = d.x;
-    d.fy = d.y;
-  }
-  function dragging(event, d) {
-    d.fx = event.x;
-    d.fy = event.y;
-  }
-  function dragEnd(event, d) {
-    if (!event.active) simulation.alphaTarget(0);
-    d.fx = null;
-    d.fy = null;
-  }
+  node.append("circle").attr("r",d=>RISK_SZ[d.risk_level]||4).attr("fill",d=>C(d.category)).attr("stroke",d=>d.is_manual?(currentTheme==="dark"?"rgba(255,255,255,0.35)":"rgba(0,0,0,0.25)"):"none").attr("stroke-width",1.5);
+  node.append("text").text(d=>d.name).attr("dx",d=>(RISK_SZ[d.risk_level]||4)+4).attr("dy",3).attr("fill",labelCol()).attr("font-size","10px").attr("pointer-events","none").attr("class","node-label").style("display","none");
+
+  const tooltip=document.getElementById("tooltip");
+  node.on("mouseover",(e,d)=>{
+    if(selectedToolIds.size)return;
+    const deps=_adjDeps.get(d.id)||[];
+    const rdeps=_adjRdeps.get(d.id)||[];
+    tooltip.innerHTML=`<div class="tt-name">${d.name}</div><div class="tt-row"><span class="tt-label">Version</span><span class="tt-val">${d.version||'N/A'}</span></div><div class="tt-row"><span class="tt-label">Source</span><span class="tt-val">${d.source}</span></div><div class="tt-row"><span class="tt-label">Category</span><span class="tt-val">${d.category}</span></div><div class="tt-row"><span class="tt-label">Risk</span><span class="tt-val risk-${d.risk_level}">${d.risk_level.toUpperCase()}</span></div><div class="tt-row"><span class="tt-label">Depends on</span><span class="tt-val">${deps.length}</span></div><div class="tt-row"><span class="tt-label">Used by</span><span class="tt-val">${rdeps.length}</span></div>`;
+    tooltip.style.display="block";
+    const conn=new Set([d.id,...deps,...rdeps]);
+    svg.selectAll(".node-group").classed("node-dimmed",n=>!conn.has(n.id));
+    svg.selectAll(".link").classed("link-dimmed",l=>{const s=l.source.id,t=l.target.id;return s!==d.id&&t!==d.id;}).attr("stroke",l=>{const s=l.source.id,t=l.target.id;return(s===d.id||t===d.id)?C(d.category):linkDim();}).attr("stroke-width",l=>{const s=l.source.id,t=l.target.id;return(s===d.id||t===d.id)?2.5:0.5;});
+  }).on("mousemove",e=>{tooltip.style.left=(e.clientX+14)+"px";tooltip.style.top=(e.clientY-8)+"px";})
+  .on("mouseout",()=>{tooltip.style.display="none";if(!selectedToolIds.size)resetHighlight();else applySelection();})
+  .on("click",(e,d)=>{e.stopPropagation();toggleSelectTool(d.id);openSidePanel(d,data);});
+
+  // Use Barnes-Hut approximation (theta) for faster n-body, reduce iterations
+  simulation=d3.forceSimulation(data.nodes)
+    .force("link",d3.forceLink(data.links).id(d=>d.id).distance(80))
+    .force("charge",d3.forceManyBody().strength(-120).theta(0.9))
+    .force("center",d3.forceCenter(W/2,H/2))
+    .force("x",d3.forceX(W/2).strength(0.05)).force("y",d3.forceY(H/2).strength(0.05))
+    .alphaDecay(0.05).velocityDecay(0.4)
+    .on("tick",()=>{link.attr("x1",d=>d.source.x).attr("y1",d=>d.source.y).attr("x2",d=>d.target.x).attr("y2",d=>d.target.y);node.attr("transform",d=>`translate(${d.x},${d.y})`);});
+
+  setTimeout(()=>{svg.call(zoom.transform,d3.zoomIdentity.translate(W*0.1,H*0.1).scale(0.8));},1500);
+  if(selectedToolIds.size)setTimeout(()=>applySelection(),100);
 }
 
-// ===== 3D Force Graph =====
+// ===== 3D =====
+function init3D(){
+  const container=document.getElementById("graph-container");
+  container.innerHTML="";container.style.display="block";
+  document.getElementById("list-view").classList.remove("show");
+  const data={nodes:filteredData.nodes.map(n=>({...n})),links:filteredData.links.map(l=>({source:l.source?.id||l.source,target:l.target?.id||l.target}))};
 
-function init3D() {
-  const container = document.getElementById("graph-container");
-  container.innerHTML = "";
+  graph3d=ForceGraph3D()(container).graphData(data)
+    .backgroundColor(currentTheme==="dark"?"#0a0e17":"#f0f2f5")
+    .nodeVal(n=>RISK_SZ3[n.risk_level]||3).nodeOpacity(0.95)
+    .nodeLabel(n=>{const bg=currentTheme==="dark"?"rgba(15,20,35,0.95)":"rgba(255,255,255,0.95)";const tx=currentTheme==="dark"?"#e0e0e0":"#1a1a2e";return`<div style="background:${bg};color:${tx};padding:8px 12px;border-radius:8px;border:1px solid rgba(128,128,128,0.3);font-size:13px;font-family:sans-serif;"><strong>${n.name}</strong><br><span style="color:#888">v${n.version||'N/A'}</span> &middot; <span style="color:${C(n.category)}">${n.category}</span><br>Risk: <span style="color:${n.risk_level==='critical'?'#ef4444':n.risk_level==='high'?'#f97316':n.risk_level==='medium'?'#eab308':'#22c55e'}">${n.risk_level.toUpperCase()}</span></div>`;})
+    .nodeColor(n=>C(n.category))
+    .linkColor(()=>currentTheme==="dark"?"rgba(100,150,255,0.3)":"rgba(50,80,150,0.25)")
+    .linkWidth(0.8).linkOpacity(0.6)
+    .onNodeClick(n=>{toggleSelectTool(n.id);openSidePanel(n,data);})
+    .onBackgroundClick(()=>{if(!selectedToolIds.size){resetHighlight();closeSidePanel();}})
+    .onNodeHover(n=>{container.style.cursor=n?"pointer":"default";})
+    .warmupTicks(30).cooldownTicks(80).cooldownTime(8000);
 
-  const data = {
-    nodes: filteredData.nodes.map(n => ({...n})),
-    links: filteredData.links.map(l => ({source: l.source?.id || l.source, target: l.target?.id || l.target}))
-  };
-
-  graph3d = ForceGraph3D()(container)
-    .graphData(data)
-    .backgroundColor("#0a0e17")
-    .nodeColor(n => getColor(n.category))
-    .nodeVal(n => RISK_SIZE_3D[n.risk_level] || 2)
-    .nodeLabel(n => `<div style="background:rgba(15,20,35,0.95);padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);font-size:13px;font-family:sans-serif;">
-      <strong>${n.name}</strong><br>
-      <span style="color:#888">v${n.version || 'N/A'}</span> &middot;
-      <span style="color:${getColor(n.category)}">${n.category}</span><br>
-      <span class="risk-${n.risk_level}">Risk: ${n.risk_level.toUpperCase()}</span>
-    </div>`)
-    .linkColor(() => "rgba(255,255,255,0.06)")
-    .linkWidth(0.5)
-    .linkDirectionalArrowLength(3)
-    .linkDirectionalArrowRelPos(1)
-    .onNodeClick(n => openSidePanel(n, data))
-    .onNodeHover(n => {
-      container.style.cursor = n ? "pointer" : "default";
-    });
-
-  // Spread nodes apart initially
-  graph3d.d3Force("charge").strength(-120);
-  graph3d.d3Force("link").distance(60);
+  graph3d.d3Force("charge").strength(-40).theta(1.2);
+  graph3d.d3Force("link").distance(30);
+  if(selectedToolIds.size)setTimeout(()=>applySelection(),500);
 }
 
-// ===== Mode Switching =====
+// ===== Mode Switch =====
+function switchMode(mode){
+  currentMode=mode;
+  document.getElementById("btn-1d").classList.toggle("active",mode==="1d");
+  document.getElementById("btn-2d").classList.toggle("active",mode==="2d");
+  document.getElementById("btn-3d").classList.toggle("active",mode==="3d");
+  document.getElementById("mode-indicator").textContent=mode==="1d"?"1D List View":mode==="2d"?"2D Force Graph":"3D Force Graph";
+  document.getElementById("legend").style.display=mode==="1d"?"none":"block";
 
-function switchMode(mode) {
-  currentMode = mode;
-  document.getElementById("btn-2d").classList.toggle("active", mode === "2d");
-  document.getElementById("btn-3d").classList.toggle("active", mode === "3d");
-  document.getElementById("mode-indicator").textContent = mode === "2d" ? "2D Force Graph" : "3D Force Graph";
-
-  if (mode === "2d") {
-    if (graph3d) { graph3d._destructor && graph3d._destructor(); graph3d = null; }
-    destroy2D();
-    init2D();
-  } else {
-    destroy2D();
-    init3D();
-  }
+  if(mode==="1d"){if(graph3d){graph3d._destructor&&graph3d._destructor();graph3d=null;}destroy2D();render1D();}
+  else if(mode==="2d"){if(graph3d){graph3d._destructor&&graph3d._destructor();graph3d=null;}destroy2D();init2D();}
+  else{destroy2D();document.getElementById("list-view").classList.remove("show");init3D();}
 }
+
+// ===== Graph Settings =====
+function toggleGraphSettings(){
+  document.getElementById("graph-settings-dropdown").classList.toggle("show");
+}
+// Close dropdown when clicking outside
+document.addEventListener("click",e=>{
+  const wrap=document.querySelector(".graph-settings-wrap");
+  if(wrap && !wrap.contains(e.target)) document.getElementById("graph-settings-dropdown").classList.remove("show");
+});
 
 // ===== Side Panel =====
+function openSidePanel(nd,gd){
+  const panel=document.getElementById("sidepanel"),content=document.getElementById("sidepanel-content");
+  const deps=(gd.links||[]).filter(l=>(l.source.id||l.source)===nd.id).map(l=>l.target.id||l.target);
+  const rdeps=(gd.links||[]).filter(l=>(l.target.id||l.target)===nd.id).map(l=>l.source.id||l.source);
 
-function openSidePanel(nodeData, graphDataLocal) {
-  const panel = document.getElementById("sidepanel");
-  const content = document.getElementById("sidepanel-content");
-
-  const deps = graphDataLocal.links
-    .filter(l => (l.source.id || l.source) === nodeData.id)
-    .map(l => l.target.id || l.target);
-  const rdeps = graphDataLocal.links
-    .filter(l => (l.target.id || l.target) === nodeData.id)
-    .map(l => l.source.id || l.source);
-
-  content.innerHTML = `
-    <h2 style="color:${getColor(nodeData.category)}">${nodeData.name}</h2>
-    <p style="color:#888; margin: 4px 0 16px;">${nodeData.description || ''}</p>
-
-    <div class="detail-section">
-      <h3>Details</h3>
-      <div class="tt-row"><span class="tt-label">Version</span><span class="tt-val">${nodeData.version || 'N/A'}</span></div>
-      <div class="tt-row"><span class="tt-label">Source</span><span class="tt-val">${nodeData.source}</span></div>
-      <div class="tt-row"><span class="tt-label">Category</span><span class="tt-val">${nodeData.category}</span></div>
-      <div class="tt-row"><span class="tt-label">Risk Level</span><span class="tt-val risk-${nodeData.risk_level}">${nodeData.risk_level.toUpperCase()}</span></div>
-      <div class="tt-row"><span class="tt-label">User Installed</span><span class="tt-val">${nodeData.is_manual ? 'Yes' : 'Auto-dependency'}</span></div>
+  content.innerHTML=`
+    <h2 style="color:${C(nd.category)}">${nd.name}</h2>
+    <p style="color:var(--text-muted);font-size:12px;margin:4px 0 14px">${nd.description||''}</p>
+    <div class="detail-section"><h3>Details</h3>
+      <div class="tt-row"><span class="tt-label">Version</span><span class="tt-val">${nd.version||'N/A'}</span></div>
+      <div class="tt-row"><span class="tt-label">Source</span><span class="tt-val">${nd.source}</span></div>
+      <div class="tt-row"><span class="tt-label">Category</span><span class="tt-val">${nd.category}</span></div>
+      <div class="tt-row"><span class="tt-label">Risk</span><span class="tt-val risk-${nd.risk_level}">${nd.risk_level.toUpperCase()}</span></div>
+      <div class="tt-row"><span class="tt-label">Installed by user</span><span class="tt-val">${nd.is_manual?'Yes':'Auto-dep'}</span></div>
     </div>
-
-    <div class="detail-section">
-      <h3>Depends On (${deps.length})</h3>
-      <ul class="dep-list">
-        ${deps.length ? deps.map(d => `<li onclick="focusNode('${d}')">${d}</li>`).join("") : '<li style="color:#555">None</li>'}
-      </ul>
+    <div class="detail-section"><h3>Depends On (${deps.length})</h3>
+      <ul class="dep-list">${deps.length?deps.map(d=>`<li onclick="clickDep('${d}')">${d}</li>`).join(''):'<li style="color:var(--text-dim)">None</li>'}</ul>
     </div>
-
-    <div class="detail-section">
-      <h3>Used By (${rdeps.length})</h3>
-      <ul class="dep-list">
-        ${rdeps.length ? rdeps.map(d => `<li onclick="focusNode('${d}')">${d}</li>`).join("") : '<li style="color:#555">None</li>'}
-      </ul>
+    <div class="detail-section"><h3>Used By (${rdeps.length})</h3>
+      <ul class="dep-list">${rdeps.length?rdeps.map(d=>`<li onclick="clickDep('${d}')">${d}</li>`).join(''):'<li style="color:var(--text-dim)">None</li>'}</ul>
     </div>
-
-    <div class="detail-section">
-      <h3>Impact if Deleted</h3>
-      <p style="font-size:13px; color:${rdeps.length > 3 ? '#ef4444' : rdeps.length > 0 ? '#eab308' : '#22c55e'}">
-        ${rdeps.length === 0 ? 'Safe to remove - no other tools depend on this.'
-          : rdeps.length <= 3 ? `${rdeps.length} tool(s) would be affected: ${rdeps.join(', ')}`
-          : `HIGH IMPACT: ${rdeps.length} tools depend on this! Removing it will break: ${rdeps.slice(0, 5).join(', ')}${rdeps.length > 5 ? ` and ${rdeps.length - 5} more` : ''}`}
+    <div class="detail-section"><h3>Deletion Impact</h3>
+      <p style="font-size:12px;color:${nd.category==='Unenriched'?'var(--text-muted)':rdeps.length>3?'#ef4444':rdeps.length>0?'#eab308':'#22c55e'}">
+        ${nd.category==='Unenriched'
+          ?'Unknown — enrich this tool first to see dependency impact.'
+          :rdeps.length===0?'Safe to remove — no other tools depend on this.'
+          :rdeps.length<=3?rdeps.length+' tool(s) affected: '+rdeps.join(', ')
+          :'HIGH IMPACT: '+rdeps.length+' tools break! '+rdeps.slice(0,5).join(', ')+(rdeps.length>5?' +'+(rdeps.length-5)+' more':'')}
       </p>
     </div>
-  `;
-
+    <div class="ai-section" id="ai-enrich-area">
+      <h3>AI Insights <button class="btn" style="font-size:10px;padding:2px 8px;float:right" onclick="fetchAIEnrich('${nd.id}','${nd.version}','${nd.source}','${nd.category}')">Enrich</button></h3>
+      <div id="ai-enrich-content">${aiCache[nd.id]?renderAIContent(aiCache[nd.id]):'<span class="ai-loading">Click "Enrich" to get AI-powered insights</span>'}</div>
+    </div>`;
   panel.classList.add("open");
 }
 
-function closeSidePanel() {
-  document.getElementById("sidepanel").classList.remove("open");
+function renderAIContent(data){
+  if(data.error)return `<span style="color:#ef4444">${data.error}</span>`;
+  return `
+    <div class="ai-content">
+      ${data.description?`<div class="ai-field"><div class="ai-field-label">Description</div>${data.description}</div>`:''}
+      ${data.use_case?`<div class="ai-field"><div class="ai-field-label">Use Case</div>${data.use_case}</div>`:''}
+      ${data.related_tools?.length?`<div class="ai-field"><div class="ai-field-label">Related Tools</div>${data.related_tools.join(', ')}</div>`:''}
+      ${data.risk_notes?`<div class="ai-field"><div class="ai-field-label">Risk Notes</div>${data.risk_notes}</div>`:''}
+      ${data.latest_version?`<div class="ai-field"><div class="ai-field-label">Latest Version</div>${data.latest_version}</div>`:''}
+      <span class="ai-badge">${data.ai_source||'ai'}</span>
+    </div>`;
 }
 
-function focusNode(nodeId) {
-  document.getElementById("search").value = nodeId;
-  applySearch(nodeId);
-  closeSidePanel();
+function fetchAIEnrich(name,ver,src,cat){
+  const el=document.getElementById("ai-enrich-content");
+  el.innerHTML='<span class="ai-loading">Querying AI...</span>';
+  fetch("/api/enrich",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,version:ver,source:src,category:cat})})
+    .then(r=>r.json()).then(data=>{
+      aiCache[name]=data;el.innerHTML=renderAIContent(data);
+      // Refresh graph data to pick up enrichment changes
+      fetch("/data.json").then(r=>r.json()).then(gd=>{refreshGraphData(gd);});
+    })
+    .catch(()=>{el.innerHTML='<span style="color:#ef4444">Failed to reach AI backend</span>';});
+}
+
+function closeSidePanel(){document.getElementById("sidepanel").classList.remove("open");}
+function clickDep(id){const n=filteredData.nodes.find(n=>n.id===id);if(n){toggleSelectTool(id);openSidePanel(n,filteredData);}}
+
+// ===== AI Modal =====
+let _aiProviders = {};  // cached from last /api/ai-status call
+
+function showAIModal(){
+  document.getElementById("ai-modal").classList.add("show");
+  fetch("/api/ai-status").then(r=>r.json()).then(s=>{
+    _aiProviders = s.providers || {};
+    // Build status line
+    const statusParts = [];
+    for(const [pid, p] of Object.entries(_aiProviders)){
+      const ok = p.available;
+      statusParts.push(`${p.label}: <span class="${ok?'online':'offline'}">${ok ? (p.type==='local'?'Online':'Key configured') : (p.needs_key?'No key set':'Offline')}</span>`);
+    }
+    document.getElementById("ai-status-display").innerHTML = statusParts.join("<br>");
+
+    // Build dynamic settings UI
+    const container = document.getElementById("provider-settings-container");
+    container.innerHTML = "";
+    for(const [pid, p] of Object.entries(_aiProviders)){
+      // API key input for providers that need one
+      if(p.needs_key){
+        const div = document.createElement("div");
+        div.style.cssText = "margin:10px 0";
+        const label = document.createElement("label");
+        label.style.cssText = "font-size:12px;color:var(--text-muted)";
+        label.textContent = p.label + " API Key";
+        div.appendChild(label);
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;gap:6px;align-items:center;margin-top:4px";
+        const input = document.createElement("input");
+        input.type = "password";
+        input.className = "provider-key-input";
+        input.dataset.provider = pid;
+        input.style.cssText = "flex:1";
+        input.placeholder = p.key_placeholder || "API key...";
+        if(p.key_configured){
+          input.placeholder = "Key saved securely";
+          input.disabled = true;
+          input.style.opacity = "0.5";
+        }
+        row.appendChild(input);
+        if(p.key_configured){
+          const del = document.createElement("button");
+          del.className = "btn provider-key-delete";
+          del.dataset.provider = pid;
+          del.style.cssText = "padding:6px 10px;color:#ef4444;border-color:#ef4444";
+          del.title = "Remove key";
+          del.innerHTML = "&#x2715;";
+          del.onclick = function(){ deleteProviderKey(pid); };
+          row.appendChild(del);
+        }
+        div.appendChild(row);
+        container.appendChild(div);
+      }
+      // Extra settings (e.g., model dropdown)
+      for(const s of (p.settings || [])){
+        if(s.type === "select" && s.options && s.options.length > 0){
+          const div = document.createElement("div");
+          div.style.cssText = "margin:10px 0";
+          const label = document.createElement("label");
+          label.style.cssText = "font-size:12px;color:var(--text-muted)";
+          label.textContent = p.label + " " + s.label;
+          div.appendChild(label);
+          const sel = document.createElement("select");
+          sel.className = "provider-setting-select";
+          sel.dataset.provider = pid;
+          sel.dataset.setting = s.id;
+          sel.style.cssText = "width:100%;margin:6px 0;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg-input);color:var(--text);font-size:13px";
+          sel.innerHTML = s.options.map(o =>
+            `<option value="${o}" ${o===s.value?'selected':''}>${o}</option>`
+          ).join("");
+          div.appendChild(sel);
+          container.appendChild(div);
+        }
+      }
+    }
+
+    // Populate backend selector in enrich scope modal
+    _populateBackendSelector();
+  });
+}
+
+function _populateBackendSelector(){
+  const sel = document.getElementById("enrich-backend-select");
+  if(!sel) return;
+  sel.innerHTML = '<option value="auto">Auto (best available)</option>';
+  for(const [pid, p] of Object.entries(_aiProviders)){
+    if(p.available){
+      const typeHint = p.type === "local" ? "local, free" : "cloud, fast batches";
+      sel.innerHTML += `<option value="${pid}">${p.label} (${typeHint})</option>`;
+    }
+  }
+}
+
+function closeAIModal(){document.getElementById("ai-modal").classList.remove("show");}
+
+function deleteProviderKey(pid){
+  fetch("/api/provider-key",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:pid,key:""})})
+    .then(r=>r.json()).then(()=>{ showAIModal(); });
+}
+
+function saveAISettings(){
+  const promises = [];
+  // Save all key inputs
+  document.querySelectorAll(".provider-key-input").forEach(input=>{
+    if(!input.disabled){
+      const key = input.value.trim();
+      if(key.length > 0){
+        promises.push(
+          fetch("/api/provider-key",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:input.dataset.provider,key})}).then(r=>r.json())
+        );
+      }
+    }
+  });
+  // Save all setting selects
+  document.querySelectorAll(".provider-setting-select").forEach(sel=>{
+    if(sel.value){
+      promises.push(
+        fetch("/api/provider-setting",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:sel.dataset.provider,setting:sel.dataset.setting,value:sel.value})}).then(r=>r.json())
+      );
+    }
+  });
+
+  Promise.all(promises).then(()=>{
+    closeAIModal();
+    if(graphData && graphData.nodes.length > 0){
+      showEnrichScope();
+    }
+  });
 }
 </script>
 </body>
