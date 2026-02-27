@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toolmap"
+version = "1.0.0"
+description = "Interactive 2D/3D visualization of installed tools and their dependencies on Linux"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+    {name = "Karthik", email = "toolmap@example.com"}
+]
+keywords = ["linux", "packages", "dependencies", "visualization", "graph", "tools"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: System Administrators",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Utilities",
+]
+
+[project.scripts]
+toolmap = "toolmap.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/toolmap/toolmap"
+Issues = "https://github.com/toolmap/toolmap/issues"
+
+[tool.setuptools.package-data]
+toolmap = ["templates/*.html"]

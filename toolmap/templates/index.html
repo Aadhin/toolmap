@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ToolMap - System Tool Dependencies</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0a0e17;
+    color: #e0e0e0;
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  #toolbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    background: rgba(15, 20, 35, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    z-index: 1000;
+    gap: 16px;
+  }
+
+  #toolbar h1 {
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-right: 24px;
+  }
+
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toolbar-group label {
+    font-size: 12px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  select, input[type="text"] {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #e0e0e0;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    outline: none;
+  }
+  select:focus, input:focus { border-color: #60a5fa; }
+
+  .btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #e0e0e0;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: rgba(96,165,250,0.2); border-color: #60a5fa; }
+  .btn.active { background: rgba(96,165,250,0.3); border-color: #60a5fa; color: #60a5fa; }
+
+  #stats {
+    margin-left: auto;
+    font-size: 12px;
+    color: #666;
+  }
+
+  #graph-container {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  #graph-container svg, #graph-container canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Tooltip */
+  #tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: rgba(15, 20, 35, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    max-width: 360px;
+    z-index: 2000;
+    display: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  #tooltip .tt-name { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  #tooltip .tt-row { display: flex; justify-content: space-between; gap: 20px; margin: 3px 0; }
+  #tooltip .tt-label { color: #888; }
+  #tooltip .tt-val { font-weight: 500; text-align: right; }
+
+  .risk-critical { color: #ef4444; }
+  .risk-high { color: #f97316; }
+  .risk-medium { color: #eab308; }
+  .risk-low { color: #22c55e; }
+
+  /* Side panel */
+  #sidepanel {
+    position: fixed;
+    top: 56px;
+    right: 0;
+    width: 340px;
+    bottom: 0;
+    background: rgba(15, 20, 35, 0.95);
+    backdrop-filter: blur(12px);
+    border-left: 1px solid rgba(255,255,255,0.08);
+    z-index: 900;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    padding: 20px;
+  }
+  #sidepanel.open { transform: translateX(0); }
+  #sidepanel h2 { font-size: 18px; margin-bottom: 12px; }
+  #sidepanel .close-btn {
+    position: absolute; top: 12px; right: 12px;
+    background: none; border: none; color: #888; font-size: 20px; cursor: pointer;
+  }
+  #sidepanel .detail-section { margin: 14px 0; }
+  #sidepanel .detail-section h3 { font-size: 13px; color: #888; text-transform: uppercase; margin-bottom: 6px; }
+  #sidepanel .dep-list { list-style: none; }
+  #sidepanel .dep-list li {
+    padding: 4px 8px;
+    margin: 2px 0;
+    background: rgba(255,255,255,0.04);
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  #sidepanel .dep-list li:hover { background: rgba(96,165,250,0.15); }
+
+  /* Legend */
+  #legend {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    background: rgba(15, 20, 35, 0.9);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 12px 16px;
+    z-index: 800;
+    font-size: 12px;
+  }
+  #legend h4 { margin-bottom: 8px; color: #888; font-size: 11px; text-transform: uppercase; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .legend-dot {
+    width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+  }
+
+  /* Search highlights */
+  .node-dimmed { opacity: 0.08; }
+  .link-dimmed { opacity: 0.03; }
+  .node-highlight { filter: brightness(1.4); }
+
+  /* 3D mode indicator */
+  #mode-indicator {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: rgba(96,165,250,0.15);
+    border: 1px solid rgba(96,165,250,0.3);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: #60a5fa;
+    z-index: 800;
+  }
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+  <h1>ToolMap</h1>
+  <div class="toolbar-group">
+    <label>View</label>
+    <button class="btn active" id="btn-2d" onclick="switchMode('2d')">2D</button>
+    <button class="btn" id="btn-3d" onclick="switchMode('3d')">3D</button>
+  </div>
+  <div class="toolbar-group">
+    <label>Filter</label>
+    <select id="filter-category" onchange="applyFilters()">
+      <option value="all">All Categories</option>
+    </select>
+    <select id="filter-source" onchange="applyFilters()">
+      <option value="all">All Sources</option>
+    </select>
+    <select id="filter-risk" onchange="applyFilters()">
+      <option value="all">All Risk Levels</option>
+      <option value="critical">Critical</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+    </select>
+  </div>
+  <div class="toolbar-group">
+    <input type="text" id="search" placeholder="Search tools..." oninput="applySearch(this.value)">
+  </div>
+  <div id="stats"></div>
+</div>
+
+<div id="graph-container"></div>
+
+<div id="tooltip"></div>
+
+<div id="sidepanel">
+  <button class="close-btn" onclick="closeSidePanel()">&times;</button>
+  <div id="sidepanel-content"></div>
+</div>
+
+<div id="legend">
+  <h4>Categories</h4>
+  <div id="legend-items"></div>
+  <h4 style="margin-top: 10px;">Risk Level = Node Size</h4>
+  <div class="legend-item"><span class="legend-dot" style="width:8px;height:8px;background:#22c55e"></span> Low</div>
+  <div class="legend-item"><span class="legend-dot" style="width:11px;height:11px;background:#eab308"></span> Medium</div>
+  <div class="legend-item"><span class="legend-dot" style="width:14px;height:14px;background:#f97316"></span> High</div>
+  <div class="legend-item"><span class="legend-dot" style="width:18px;height:18px;background:#ef4444"></span> Critical</div>
+</div>
+
+<div id="mode-indicator">2D Force Graph</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://unpkg.com/3d-force-graph@1.73.3/dist/3d-force-graph.min.js"></script>
+
+<script>
+// Category color palette
+const CATEGORY_COLORS = {
+  "Security & Endpoint Protection": "#ef4444",
+  "VPN & Networking": "#f97316",
+  "Containerization & Orchestration": "#3b82f6",
+  "Databases": "#8b5cf6",
+  "Development Runtimes": "#10b981",
+  "IDEs & Editors": "#06b6d4",
+  "AI & LLM Tools": "#a78bfa",
+  "API & Web Tools": "#f59e0b",
+  "Build & Package Tools": "#6366f1",
+  "Remote Access": "#ec4899",
+  "System Administration": "#64748b",
+  "Desktop & Productivity": "#14b8a6",
+  "Media & Utilities": "#84cc16",
+  "System Libraries": "#475569",
+};
+
+const RISK_SIZE = { low: 4, medium: 7, high: 11, critical: 16 };
+const RISK_SIZE_3D = { low: 3, medium: 5, high: 8, critical: 12 };
+
+let graphData = null;
+let filteredData = null;
+let currentMode = "2d";
+let simulation = null;
+let svg = null;
+let graph3d = null;
+let selectedNode = null;
+
+function getColor(category) {
+  return CATEGORY_COLORS[category] || "#475569";
+}
+
+// Fetch data and initialize
+fetch("/data.json")
+  .then(r => r.json())
+  .then(data => {
+    graphData = data;
+    filteredData = structuredClone(data);
+    populateFilters();
+    init2D();
+    updateStats();
+  });
+
+function populateFilters() {
+  const cats = new Set(graphData.nodes.map(n => n.category));
+  const sources = new Set(graphData.nodes.map(n => n.source));
+
+  const catSelect = document.getElementById("filter-category");
+  [...cats].sort().forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c;
+    opt.textContent = c;
+    catSelect.appendChild(opt);
+  });
+
+  const srcSelect = document.getElementById("filter-source");
+  [...sources].sort().forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s;
+    opt.textContent = s;
+    srcSelect.appendChild(opt);
+  });
+
+  // Build legend
+  const legendDiv = document.getElementById("legend-items");
+  [...cats].sort().forEach(c => {
+    const item = document.createElement("div");
+    item.className = "legend-item";
+    item.innerHTML = `<span class="legend-dot" style="background:${getColor(c)}"></span> ${c}`;
+    legendDiv.appendChild(item);
+  });
+}
+
+function applyFilters() {
+  const cat = document.getElementById("filter-category").value;
+  const src = document.getElementById("filter-source").value;
+  const risk = document.getElementById("filter-risk").value;
+
+  let nodes = graphData.nodes.filter(n => {
+    if (cat !== "all" && n.category !== cat) return false;
+    if (src !== "all" && n.source !== src) return false;
+    if (risk !== "all" && n.risk_level !== risk) return false;
+    return true;
+  });
+
+  const nodeIds = new Set(nodes.map(n => n.id));
+  let links = graphData.links.filter(l => nodeIds.has(l.source?.id || l.source) && nodeIds.has(l.target?.id || l.target));
+
+  filteredData = {
+    nodes: nodes.map(n => ({...n})),
+    links: links.map(l => ({source: l.source?.id || l.source, target: l.target?.id || l.target}))
+  };
+
+  if (currentMode === "2d") {
+    destroy2D();
+    init2D();
+  } else {
+    init3D();
+  }
+  updateStats();
+}
+
+function applySearch(query) {
+  query = query.toLowerCase().trim();
+
+  if (currentMode === "2d" && svg) {
+    if (!query) {
+      svg.selectAll(".node-group").classed("node-dimmed", false).classed("node-highlight", false);
+      svg.selectAll(".link").classed("link-dimmed", false);
+      return;
+    }
+
+    const matchIds = new Set();
+    filteredData.nodes.forEach(n => {
+      if (n.name.toLowerCase().includes(query) || n.category.toLowerCase().includes(query)) {
+        matchIds.add(n.id);
+      }
+    });
+
+    // Also include direct neighbors of matches
+    const neighborIds = new Set(matchIds);
+    filteredData.links.forEach(l => {
+      const s = l.source?.id || l.source;
+      const t = l.target?.id || l.target;
+      if (matchIds.has(s)) neighborIds.add(t);
+      if (matchIds.has(t)) neighborIds.add(s);
+    });
+
+    svg.selectAll(".node-group")
+      .classed("node-dimmed", d => !neighborIds.has(d.id))
+      .classed("node-highlight", d => matchIds.has(d.id));
+
+    svg.selectAll(".link")
+      .classed("link-dimmed", d => {
+        const s = d.source?.id || d.source;
+        const t = d.target?.id || d.target;
+        return !neighborIds.has(s) || !neighborIds.has(t);
+      });
+  }
+}
+
+function updateStats() {
+  const n = filteredData.nodes.length;
+  const l = filteredData.links.length;
+  document.getElementById("stats").textContent = `${n} tools, ${l} connections`;
+}
+
+// ===== 2D Force Graph (D3) =====
+
+function destroy2D() {
+  if (simulation) { simulation.stop(); simulation = null; }
+  if (svg) { svg.remove(); svg = null; }
+}
+
+function init2D() {
+  const container = document.getElementById("graph-container");
+  container.innerHTML = "";
+
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+
+  const data = {
+    nodes: filteredData.nodes.map(n => ({...n})),
+    links: filteredData.links.map(l => ({source: l.source?.id || l.source, target: l.target?.id || l.target}))
+  };
+
+  svg = d3.select(container).append("svg")
+    .attr("width", width)
+    .attr("height", height);
+
+  const g = svg.append("g");
+
+  // Zoom
+  const zoom = d3.zoom()
+    .scaleExtent([0.1, 8])
+    .on("zoom", (e) => g.attr("transform", e.transform));
+  svg.call(zoom);
+
+  // Arrow markers
+  svg.append("defs").append("marker")
+    .attr("id", "arrow")
+    .attr("viewBox", "0 -3 6 6")
+    .attr("refX", 12)
+    .attr("refY", 0)
+    .attr("markerWidth", 5)
+    .attr("markerHeight", 5)
+    .attr("orient", "auto")
+    .append("path")
+    .attr("d", "M0,-3L6,0L0,3")
+    .attr("fill", "rgba(255,255,255,0.15)");
+
+  // Links
+  const link = g.append("g")
+    .selectAll("line")
+    .data(data.links)
+    .join("line")
+    .attr("class", "link")
+    .attr("stroke", "rgba(255,255,255,0.08)")
+    .attr("stroke-width", 1)
+    .attr("marker-end", "url(#arrow)");
+
+  // Node groups
+  const node = g.append("g")
+    .selectAll("g")
+    .data(data.nodes)
+    .join("g")
+    .attr("class", "node-group")
+    .style("cursor", "pointer")
+    .call(d3.drag()
+      .on("start", dragStart)
+      .on("drag", dragging)
+      .on("end", dragEnd));
+
+  // Node circles
+  node.append("circle")
+    .attr("r", d => RISK_SIZE[d.risk_level] || 4)
+    .attr("fill", d => getColor(d.category))
+    .attr("stroke", d => d.is_manual ? "rgba(255,255,255,0.4)" : "none")
+    .attr("stroke-width", 1.5);
+
+  // Node labels (only for important nodes)
+  node.filter(d => d.is_manual || d.risk_level !== "low")
+    .append("text")
+    .text(d => d.name)
+    .attr("dx", d => (RISK_SIZE[d.risk_level] || 4) + 4)
+    .attr("dy", 3)
+    .attr("fill", "rgba(255,255,255,0.6)")
+    .attr("font-size", "10px")
+    .attr("font-family", "inherit");
+
+  // Tooltip
+  const tooltip = document.getElementById("tooltip");
+  node.on("mouseover", (event, d) => {
+    const deps = data.links.filter(l => (l.source.id || l.source) === d.id).map(l => l.target.id || l.target);
+    const rdeps = data.links.filter(l => (l.target.id || l.target) === d.id).map(l => l.source.id || l.source);
+
+    tooltip.innerHTML = `
+      <div class="tt-name">${d.name}</div>
+      <div class="tt-row"><span class="tt-label">Version</span><span class="tt-val">${d.version || 'N/A'}</span></div>
+      <div class="tt-row"><span class="tt-label">Source</span><span class="tt-val">${d.source}</span></div>
+      <div class="tt-row"><span class="tt-label">Category</span><span class="tt-val">${d.category}</span></div>
+      <div class="tt-row"><span class="tt-label">Risk</span><span class="tt-val risk-${d.risk_level}">${d.risk_level.toUpperCase()}</span></div>
+      <div class="tt-row"><span class="tt-label">Depends on</span><span class="tt-val">${deps.length} tools</span></div>
+      <div class="tt-row"><span class="tt-label">Used by</span><span class="tt-val">${rdeps.length} tools</span></div>
+    `;
+    tooltip.style.display = "block";
+
+    // Highlight connected
+    const connected = new Set([d.id, ...deps, ...rdeps]);
+    svg.selectAll(".node-group").classed("node-dimmed", n => !connected.has(n.id));
+    svg.selectAll(".link").classed("link-dimmed", l => {
+      const s = l.source.id || l.source;
+      const t = l.target.id || l.target;
+      return s !== d.id && t !== d.id;
+    });
+
+    // Brighten hovered links
+    svg.selectAll(".link")
+      .attr("stroke", l => {
+        const s = l.source.id || l.source;
+        const t = l.target.id || l.target;
+        return (s === d.id || t === d.id) ? getColor(d.category) : "rgba(255,255,255,0.08)";
+      })
+      .attr("stroke-width", l => {
+        const s = l.source.id || l.source;
+        const t = l.target.id || l.target;
+        return (s === d.id || t === d.id) ? 2 : 1;
+      });
+  })
+  .on("mousemove", (event) => {
+    tooltip.style.left = (event.clientX + 16) + "px";
+    tooltip.style.top = (event.clientY - 10) + "px";
+  })
+  .on("mouseout", () => {
+    tooltip.style.display = "none";
+    svg.selectAll(".node-group").classed("node-dimmed", false);
+    svg.selectAll(".link").classed("link-dimmed", false)
+      .attr("stroke", "rgba(255,255,255,0.08)")
+      .attr("stroke-width", 1);
+  })
+  .on("click", (event, d) => {
+    openSidePanel(d, data);
+  });
+
+  // Force simulation
+  simulation = d3.forceSimulation(data.nodes)
+    .force("link", d3.forceLink(data.links).id(d => d.id).distance(80))
+    .force("charge", d3.forceManyBody().strength(-200))
+    .force("center", d3.forceCenter(width / 2, height / 2))
+    .force("collision", d3.forceCollide().radius(d => (RISK_SIZE[d.risk_level] || 4) + 8))
+    .force("x", d3.forceX(width / 2).strength(0.05))
+    .force("y", d3.forceY(height / 2).strength(0.05))
+    .on("tick", () => {
+      link
+        .attr("x1", d => d.source.x)
+        .attr("y1", d => d.source.y)
+        .attr("x2", d => d.target.x)
+        .attr("y2", d => d.target.y);
+      node.attr("transform", d => `translate(${d.x},${d.y})`);
+    });
+
+  // Initial zoom to fit
+  setTimeout(() => {
+    svg.call(zoom.transform, d3.zoomIdentity.translate(width * 0.1, height * 0.1).scale(0.8));
+  }, 1500);
+
+  function dragStart(event, d) {
+    if (!event.active) simulation.alphaTarget(0.3).restart();
+    d.fx = d.x;
+    d.fy = d.y;
+  }
+  function dragging(event, d) {
+    d.fx = event.x;
+    d.fy = event.y;
+  }
+  function dragEnd(event, d) {
+    if (!event.active) simulation.alphaTarget(0);
+    d.fx = null;
+    d.fy = null;
+  }
+}
+
+// ===== 3D Force Graph =====
+
+function init3D() {
+  const container = document.getElementById("graph-container");
+  container.innerHTML = "";
+
+  const data = {
+    nodes: filteredData.nodes.map(n => ({...n})),
+    links: filteredData.links.map(l => ({source: l.source?.id || l.source, target: l.target?.id || l.target}))
+  };
+
+  graph3d = ForceGraph3D()(container)
+    .graphData(data)
+    .backgroundColor("#0a0e17")
+    .nodeColor(n => getColor(n.category))
+    .nodeVal(n => RISK_SIZE_3D[n.risk_level] || 2)
+    .nodeLabel(n => `<div style="background:rgba(15,20,35,0.95);padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);font-size:13px;font-family:sans-serif;">
+      <strong>${n.name}</strong><br>
+      <span style="color:#888">v${n.version || 'N/A'}</span> &middot;
+      <span style="color:${getColor(n.category)}">${n.category}</span><br>
+      <span class="risk-${n.risk_level}">Risk: ${n.risk_level.toUpperCase()}</span>
+    </div>`)
+    .linkColor(() => "rgba(255,255,255,0.06)")
+    .linkWidth(0.5)
+    .linkDirectionalArrowLength(3)
+    .linkDirectionalArrowRelPos(1)
+    .onNodeClick(n => openSidePanel(n, data))
+    .onNodeHover(n => {
+      container.style.cursor = n ? "pointer" : "default";
+    });
+
+  // Spread nodes apart initially
+  graph3d.d3Force("charge").strength(-120);
+  graph3d.d3Force("link").distance(60);
+}
+
+// ===== Mode Switching =====
+
+function switchMode(mode) {
+  currentMode = mode;
+  document.getElementById("btn-2d").classList.toggle("active", mode === "2d");
+  document.getElementById("btn-3d").classList.toggle("active", mode === "3d");
+  document.getElementById("mode-indicator").textContent = mode === "2d" ? "2D Force Graph" : "3D Force Graph";
+
+  if (mode === "2d") {
+    if (graph3d) { graph3d._destructor && graph3d._destructor(); graph3d = null; }
+    destroy2D();
+    init2D();
+  } else {
+    destroy2D();
+    init3D();
+  }
+}
+
+// ===== Side Panel =====
+
+function openSidePanel(nodeData, graphDataLocal) {
+  const panel = document.getElementById("sidepanel");
+  const content = document.getElementById("sidepanel-content");
+
+  const deps = graphDataLocal.links
+    .filter(l => (l.source.id || l.source) === nodeData.id)
+    .map(l => l.target.id || l.target);
+  const rdeps = graphDataLocal.links
+    .filter(l => (l.target.id || l.target) === nodeData.id)
+    .map(l => l.source.id || l.source);
+
+  content.innerHTML = `
+    <h2 style="color:${getColor(nodeData.category)}">${nodeData.name}</h2>
+    <p style="color:#888; margin: 4px 0 16px;">${nodeData.description || ''}</p>
+
+    <div class="detail-section">
+      <h3>Details</h3>
+      <div class="tt-row"><span class="tt-label">Version</span><span class="tt-val">${nodeData.version || 'N/A'}</span></div>
+      <div class="tt-row"><span class="tt-label">Source</span><span class="tt-val">${nodeData.source}</span></div>
+      <div class="tt-row"><span class="tt-label">Category</span><span class="tt-val">${nodeData.category}</span></div>
+      <div class="tt-row"><span class="tt-label">Risk Level</span><span class="tt-val risk-${nodeData.risk_level}">${nodeData.risk_level.toUpperCase()}</span></div>
+      <div class="tt-row"><span class="tt-label">User Installed</span><span class="tt-val">${nodeData.is_manual ? 'Yes' : 'Auto-dependency'}</span></div>
+    </div>
+
+    <div class="detail-section">
+      <h3>Depends On (${deps.length})</h3>
+      <ul class="dep-list">
+        ${deps.length ? deps.map(d => `<li onclick="focusNode('${d}')">${d}</li>`).join("") : '<li style="color:#555">None</li>'}
+      </ul>
+    </div>
+
+    <div class="detail-section">
+      <h3>Used By (${rdeps.length})</h3>
+      <ul class="dep-list">
+        ${rdeps.length ? rdeps.map(d => `<li onclick="focusNode('${d}')">${d}</li>`).join("") : '<li style="color:#555">None</li>'}
+      </ul>
+    </div>
+
+    <div class="detail-section">
+      <h3>Impact if Deleted</h3>
+      <p style="font-size:13px; color:${rdeps.length > 3 ? '#ef4444' : rdeps.length > 0 ? '#eab308' : '#22c55e'}">
+        ${rdeps.length === 0 ? 'Safe to remove - no other tools depend on this.'
+          : rdeps.length <= 3 ? `${rdeps.length} tool(s) would be affected: ${rdeps.join(', ')}`
+          : `HIGH IMPACT: ${rdeps.length} tools depend on this! Removing it will break: ${rdeps.slice(0, 5).join(', ')}${rdeps.length > 5 ? ` and ${rdeps.length - 5} more` : ''}`}
+      </p>
+    </div>
+  `;
+
+  panel.classList.add("open");
+}
+
+function closeSidePanel() {
+  document.getElementById("sidepanel").classList.remove("open");
+}
+
+function focusNode(nodeId) {
+  document.getElementById("search").value = nodeId;
+  applySearch(nodeId);
+  closeSidePanel();
+}
+</script>
+</body>
+</html>
